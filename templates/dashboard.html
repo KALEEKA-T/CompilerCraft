@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
 
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
 
-<title>CompilerCraft IDE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<link rel="stylesheet"
-href="{{ url_for('static', filename='css/style.css') }}">
+    <title>CompilerCraft IDE</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 
 </head>
 
@@ -16,71 +18,93 @@ href="{{ url_for('static', filename='css/style.css') }}">
 
 <div class="dashboard">
 
-<div class="sidebar">
+    <aside class="sidebar">
 
-<h2>CompilerCraft</h2>
+        <h2>CompilerCraft</h2>
 
-<ul>
+        <ul>
 
-<li>📄 Lexical Analyzer</li>
-<li>📘 Parser</li>
-<li>📚 Symbol Table</li>
-<li>⚙ Runtime</li>
-<li>🔄 TAC</li>
+            <li>📄 Lexical Analyzer</li>
+            <li>📘 Parser</li>
+            <li>📚 Symbol Table</li>
+            <li>⚙ Runtime Environment</li>
+            <li>🔄 Three Address Code</li>
+            <li>📊 Optimization</li>
+            <li>💻 Code Generation</li>
+            <li>📝 Practice</li>
 
-</ul>
+        </ul>
 
-</div>
+    </aside>
 
-<div class="workspace">
+    <main class="workspace">
 
-<h1>Lexical Analyzer</h1>
+        <h1>Lexical Analyzer</h1>
 
-<form method="POST">
+        <form method="POST">
 
-<textarea
-name="code"
-rows="10"
-cols="70"
-placeholder="Type C code here...">{{ code }}</textarea>
+            <textarea
+                name="code"
+                rows="10"
+                placeholder="Write your C code here...">{{ code }}</textarea>
 
-<br><br>
+            <br>
 
-<button type="submit">
+            <button class="btn" type="submit">
 
-Analyze
+                Analyze Code
 
-</button>
+            </button>
 
-</form>
+        </form>
 
-<h2>Tokens</h2>
+        {% if tokens %}
 
-<table border="1" cellpadding="10">
+        <h2 class="output-title">
 
-<tr>
+            Lexical Analysis Output
 
-<th>Token</th>
+        </h2>
 
-<th>Type</th>
+        <table class="token-table">
 
-</tr>
+            <thead>
 
-{% for token, token_type in tokens %}
+                <tr>
 
-<tr>
+                    <th>#</th>
 
-<td>{{ token }}</td>
+                    <th>Token</th>
 
-<td>{{ token_type }}</td>
+                    <th>Type</th>
 
-</tr>
+                </tr>
 
-{% endfor %}
+            </thead>
 
-</table>
+            <tbody>
 
-</div>
+                {% for token, token_type in tokens %}
+
+                <tr>
+
+                    <td>{{ loop.index }}</td>
+
+                    <td>{{ token }}</td>
+
+                    <td>{{ token_type }}</td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% endif %}
+
+    </main>
 
 </div>
 
