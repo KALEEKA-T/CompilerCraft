@@ -52,8 +52,7 @@ p{
     font-size:22px;
 
 }
-
-button{
+.btn{
 
     margin-top:45px;
 
@@ -75,10 +74,108 @@ button{
 
 }
 
-button:hover{
+.btn:hover{
 
     transform:scale(1.05);
 
     background:#1d4ed8;
+
+}
+
+.dashboard{
+
+    display:flex;
+
+    height:100vh;
+
+}
+
+.sidebar{
+
+    width:260px;
+
+    background:#111827;
+
+    padding:30px;
+
+}
+
+.sidebar h2{
+
+    color:#38bdf8;
+
+    margin-bottom:30px;
+
+}
+
+.sidebar ul{
+
+    list-style:none;
+
+    padding:0;
+
+}
+
+.sidebar li{
+
+    padding:15px 10px;
+
+    cursor:pointer;
+
+    border-radius:8px;
+
+    margin-bottom:8px;
+
+}
+
+.sidebar li:hover{
+
+    background:#1f2937;
+
+}
+
+.workspace{
+
+    flex:1;
+
+    padding:40px;
+
+}
+
+.editor{
+
+    margin-top:30px;
+
+    height:300px;
+
+    background:#1e293b;
+
+    border-radius:12px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:22px;
+
+}
+
+.output{
+
+    margin-top:30px;
+
+    height:150px;
+
+    background:#111827;
+
+    border-radius:12px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
 
 }

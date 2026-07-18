@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>CompilerCraft IDE</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<div class="sidebar">
+
+<h2>CompilerCraft</h2>
+
+<ul>
+
+<li>📄 Lexical Analyzer</li>
+<li>📘 Parser</li>
+<li>📚 Symbol Table</li>
+<li>⚙ Runtime</li>
+<li>🔄 TAC</li>
+
+</ul>
+
+</div>
+
+<div class="workspace">
+
+<h1>Lexical Analyzer</h1>
+
+<form method="POST">
+
+<textarea
+name="code"
+rows="10"
+cols="70"
+placeholder="Type C code here...">{{ code }}</textarea>
+
+<br><br>
+
+<button type="submit">
+
+Analyze
+
+</button>
+
+</form>
+
+<h2>Tokens</h2>
+
+<table border="1" cellpadding="10">
+
+<tr>
+
+<th>Token</th>
+
+<th>Type</th>
+
+</tr>
+
+{% for token, token_type in tokens %}
+
+<tr>
+
+<td>{{ token }}</td>
+
+<td>{{ token_type }}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</div>
+
+</body>
+
+</html>
