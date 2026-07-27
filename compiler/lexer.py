@@ -1,50 +1,89 @@
 import re
 
-KEYWORDS = {
-    "int",
-    "float",
-    "char",
-    "if",
-    "else",
-    "while",
-    "return",
-    "for",
-    "void"
-}
+TOKEN_PATTERNS = [
 
-OPERATORS = {
-    "+", "-", "*", "/", "=",
-    "==", "<", ">", "<=", ">=", "!="
-}
+    ("KEYWORD", r"\b(int|float|char|double|if|else|for|while|return|void|break|continue)\b"),
 
-DELIMITERS = {
-    ";", ",", "(", ")", "{", "}"
-}
+    ("FLOAT", r"\b\d+\.\d+\b"),
+
+    ("INTEGER", r"\b\d+\b"),
+
+    ("STRING", r'"[^"]*"'),
+
+    ("CHAR", r"'[^']'"),
+
+    ("RELATIONAL_OPERATOR", r"(<=|>=|==|!=|<|>)"),
+
+    ("ASSIGNMENT_OPERATOR", r"="),
+
+    ("ARITHMETIC_OPERATOR", r"(\+\+|--|\+|-|\*|/|%)"),
+
+    ("LOGICAL_OPERATOR", r"(&&|\|\||!)"),
+
+    ("DELIMITER", r"[;:,(){}\[\]]"),
+
+    ("IDENTIFIER", r"\b[a-zA-Z_][a-zA-Z0-9_]*\b"),
+
+    ("WHITESPACE", r"\s+"),
+
+    ("UNKNOWN", r".")
+]
 
 
 def lexical_analyzer(code):
 
     tokens = []
 
-    pattern = r'\w+|==|!=|<=|>=|[+\-*/=;(),{}<>]'
+    lines = code.splitlines()
 
-    for token in re.findall(pattern, code):
+    for line_number, line in enumerate(lines, start=1):
 
-        if token in KEYWORDS:
-            token_type = "Keyword"
+        position = 0
 
-        elif token in OPERATORS:
-            token_type = "Operator"
+        while position < len(line):
 
-        elif token in DELIMITERS:
-            token_type = "Delimiter"
+            match = None
 
-        elif token.isdigit():
-            token_type = "Number"
+            for token_type, pattern in TOKEN_PATTERNS:
 
-        else:
-            token_type = "Identifier"
+                regex = re.compile(pattern)
 
-        tokens.append((token, token_type))
+                match = regex.match(line, position)
+
+                if match:
+
+                    lexeme = match.group()
+
+                    if token_type != "WHITESPACE":
+
+                        token = {
+
+                            "line": line_number,
+
+                            "column": position + 1,
+
+                            "token": lexeme,
+
+                            "type": token_type
+
+                        }
+
+                        if token_type == "UNKNOWN":
+
+                            token["error"] = f"Unknown symbol '{lexeme}'"
+
+                        else:
+
+                            token["error"] = ""
+
+                        tokens.append(token)
+
+                    position = match.end()
+
+                    break
+
+            if not match:
+
+                position += 1
 
     return tokens

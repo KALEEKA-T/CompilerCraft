@@ -13,9 +13,9 @@ def home():
 @app.route("/dashboard", methods=["GET", "POST"])
 def dashboard():
 
-    tokens = []
-
     code = ""
+    tokens = []
+    stats = {}
 
     if request.method == "POST":
 
@@ -23,10 +23,21 @@ def dashboard():
 
         tokens = lexical_analyzer(code)
 
+        # Generate statistics
+        for token in tokens:
+
+            token_type = token["type"]
+
+            if token_type in stats:
+                stats[token_type] += 1
+            else:
+                stats[token_type] = 1
+
     return render_template(
         "dashboard.html",
+        code=code,
         tokens=tokens,
-        code=code
+        stats=stats
     )
 
 

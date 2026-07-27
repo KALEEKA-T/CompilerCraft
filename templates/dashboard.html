@@ -4,13 +4,12 @@
 <head>
 
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>CompilerCraft IDE</title>
 
     <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/dashboard.css') }}">
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
 
 </head>
 
@@ -18,13 +17,15 @@
 
 <div class="dashboard">
 
+    <!-- Sidebar -->
+
     <aside class="sidebar">
 
         <h2>CompilerCraft</h2>
 
         <ul>
 
-            <li>📄 Lexical Analyzer</li>
+            <li class="active">📄 Lexical Analyzer</li>
             <li>📘 Parser</li>
             <li>📚 Symbol Table</li>
             <li>⚙ Runtime Environment</li>
@@ -37,15 +38,20 @@
 
     </aside>
 
+    <!-- Main Area -->
+
     <main class="workspace">
 
         <h1>Lexical Analyzer</h1>
+
+        <p class="subtitle">
+            Enter your C code and click <strong>Analyze Code</strong>.
+        </p>
 
         <form method="POST">
 
             <textarea
                 name="code"
-                rows="10"
                 placeholder="Write your C code here...">{{ code }}</textarea>
 
             <br>
@@ -59,6 +65,30 @@
         </form>
 
         {% if tokens %}
+
+        <!-- Summary -->
+
+        <div class="summary-grid">
+
+            <div class="card">
+
+                <h3>Total Tokens</h3>
+
+                <p>{{ tokens|length }}</p>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Token Types</h3>
+
+                <p>{{ stats|length }}</p>
+
+            </div>
+
+        </div>
+
+        <!-- Token Table -->
 
         <h2 class="output-title">
 
@@ -74,9 +104,15 @@
 
                     <th>#</th>
 
+                    <th>Line</th>
+
+                    <th>Column</th>
+
                     <th>Token</th>
 
                     <th>Type</th>
+
+                    <th>Error</th>
 
                 </tr>
 
@@ -84,15 +120,49 @@
 
             <tbody>
 
-                {% for token, token_type in tokens %}
+                {% for token in tokens %}
 
-                <tr>
+                <tr {% if token.type == "UNKNOWN" %}class="error-row"{% endif %}>
 
                     <td>{{ loop.index }}</td>
 
-                    <td>{{ token }}</td>
+                    <td>{{ token.line }}</td>
 
-                    <td>{{ token_type }}</td>
+                    <td>{{ token.column }}</td>
+
+                    <td>
+
+                        <strong>{{ token.token }}</strong>
+
+                    </td>
+
+                    <td>
+
+                        <span class="badge badge-{{ token.type }}">
+
+                            {{ token.type }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        {% if token.error %}
+
+                            <span class="error-text">
+
+                                {{ token.error }}
+
+                            </span>
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </td>
 
                 </tr>
 
@@ -101,6 +171,54 @@
             </tbody>
 
         </table>
+
+        <!-- Statistics -->
+
+        <div class="stats-card">
+
+            <h2>Token Statistics</h2>
+
+            <table class="token-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Category</th>
+
+                        <th>Count</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for category, count in stats.items() %}
+
+                    <tr>
+
+                        <td>{{ category }}</td>
+
+                        <td>{{ count }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                    <tr>
+
+                        <th>Total Tokens</th>
+
+                        <th>{{ tokens|length }}</th>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
 
         {% endif %}
 
