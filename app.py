@@ -2,6 +2,7 @@ from flask import Flask, render_template, request
 
 from compiler.lexer import lexical_analyzer
 from compiler.parser import Parser
+from compiler.symbol_table import SymbolTable
 
 app = Flask(__name__)
 
@@ -31,10 +32,7 @@ def dashboard():
 
             token_type = token["type"]
 
-            if token_type in stats:
-                stats[token_type] += 1
-            else:
-                stats[token_type] = 1
+            stats[token_type] = stats.get(token_type, 0) + 1
 
     return render_template(
         "dashboard.html",
@@ -51,9 +49,7 @@ def dashboard():
 def parser():
 
     code = ""
-
     result = None
-
     ast = []
 
     if request.method == "POST":
@@ -71,18 +67,44 @@ def parser():
         ast = output["ast"]
 
     return render_template(
-
         "parser.html",
-
         code=code,
-
         result=result,
-
         ast=ast
+    )
 
+
+# -----------------------------
+# Symbol Table
+# -----------------------------
+@app.route("/symbol-table", methods=["GET", "POST"])
+def symbol_table():
+
+    code = ""
+    symbols = []
+
+    if request.method == "POST":
+
+        code = request.form["code"]
+
+        tokens = lexical_analyzer(code)
+
+        parser = Parser(tokens)
+
+        output = parser.parse()
+
+        if output["success"]:
+
+            table = SymbolTable(output["ast"])
+
+            symbols = table.generate()
+
+    return render_template(
+        "symbol_table.html",
+        code=code,
+        symbols=symbols
     )
 
 
 if __name__ == "__main__":
     app.run(debug=True)
-    

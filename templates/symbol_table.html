@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Symbol Table - CompilerCraft</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <h2>CompilerCraft</h2>
+
+        <ul>
+
+            <li>
+                <a href="/dashboard">📄 Lexical Analyzer</a>
+            </li>
+
+            <li>
+                <a href="/parser">📘 Parser</a>
+            </li>
+
+            <li class="active">
+                <a href="/symbol-table">📚 Symbol Table</a>
+            </li>
+
+            <li>
+                <a href="#">⚙ Runtime Environment</a>
+            </li>
+
+            <li>
+                <a href="#">🔄 Three Address Code</a>
+            </li>
+
+            <li>
+                <a href="#">📊 Optimization</a>
+            </li>
+
+            <li>
+                <a href="#">💻 Code Generation</a>
+            </li>
+
+            <li>
+                <a href="#">📝 Practice</a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- Workspace -->
+
+    <main class="workspace">
+
+        <h1>Symbol Table Generator</h1>
+
+        <p class="subtitle">
+            Enter C code and click <strong>Generate Symbol Table</strong>.
+        </p>
+
+        <form method="POST">
+
+            <textarea
+                name="code"
+                rows="10"
+                placeholder="Write your C code here...">{{ code }}</textarea>
+
+            <br><br>
+
+            <button class="btn" type="submit">
+
+                Generate Symbol Table
+
+            </button>
+
+        </form>
+
+        {% if symbols %}
+
+        <h2 class="output-title">
+
+            Symbol Table
+
+        </h2>
+
+        <table class="token-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>#</th>
+                    <th>Identifier</th>
+                    <th>Datatype</th>
+                    <th>Value</th>
+                    <th>Scope</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for symbol in symbols %}
+
+                <tr>
+
+                    <td>{{ loop.index }}</td>
+
+                    <td>{{ symbol.identifier }}</td>
+
+                    <td>{{ symbol.datatype }}</td>
+
+                    <td>{{ symbol.value }}</td>
+
+                    <td>{{ symbol.scope }}</td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+</body>
+
+</html>
