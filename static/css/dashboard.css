@@ -270,3 +270,23 @@ textarea:focus{
     font-weight:bold;
 
 }
+
+/* ===========================
+   Sidebar Links
+=========================== */
+
+.sidebar a{
+    color:white;
+    text-decoration:none;
+    display:block;
+    width:100%;
+}
+
+.sidebar a:hover{
+    color:white;
+}
+
+.sidebar .active a{
+    color:white;
+    font-weight:bold;
+}

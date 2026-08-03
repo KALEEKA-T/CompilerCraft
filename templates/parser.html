@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Parser - CompilerCraft</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <h2>CompilerCraft</h2>
+
+        <ul>
+
+            <li>
+                <a href="/dashboard">📄 Lexical Analyzer</a>
+            </li>
+
+            <li class="active">
+                <a href="/parser">📘 Parser</a>
+            </li>
+
+            <li>
+                <a href="#">📚 Symbol Table</a>
+            </li>
+
+            <li>
+                <a href="#">⚙ Runtime Environment</a>
+            </li>
+
+            <li>
+                <a href="#">🔄 Three Address Code</a>
+            </li>
+
+            <li>
+                <a href="#">📊 Optimization</a>
+            </li>
+
+            <li>
+                <a href="#">💻 Code Generation</a>
+            </li>
+
+            <li>
+                <a href="#">📝 Practice</a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- Workspace -->
+
+    <main class="workspace">
+
+        <h1>Parser</h1>
+
+        <p class="subtitle">
+            Enter C code and click <strong>Analyze Syntax</strong>.
+        </p>
+
+        <form method="POST">
+
+            <textarea
+                name="code"
+                rows="10"
+                placeholder="Write your C code here...">{{ code }}</textarea>
+
+            <br><br>
+
+            <button class="btn" type="submit">
+                Analyze Syntax
+            </button>
+
+        </form>
+
+        {% if result %}
+
+        <div class="card" style="margin-top:30px;">
+
+            <h2>Parser Result</h2>
+
+            <p>{{ result }}</p>
+
+        </div>
+
+        {% endif %}
+
+        {% if ast %}
+
+        <div class="card" style="margin-top:30px;">
+
+            <h2>Abstract Syntax Tree (AST)</h2>
+
+            <table class="token-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Datatype</th>
+                        <th>Identifier</th>
+                        <th>Value</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for node in ast %}
+
+                    <tr>
+
+                        <td>{{ node.datatype }}</td>
+
+                        <td>{{ node.identifier }}</td>
+
+                        <td>{{ node.value }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+</body>
+
+</html>
