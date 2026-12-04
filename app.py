@@ -19,6 +19,9 @@ def dashboard():
     code = ""
     tokens = []
     stats = {}
+    parse_result = None
+    ast = []
+    symbols = []
 
     if request.method == "POST":
         code = request.form.get("code", "")
@@ -27,8 +30,20 @@ def dashboard():
             token_type = token["type"]
             stats[token_type] = stats.get(token_type, 0) + 1
 
+        parsed = Parser(tokens).parse()
+        parse_result = parsed["message"]
+        if parsed["success"]:
+            ast = parsed["ast"]
+            symbols = SymbolTable(ast).generate()
+
     return render_template(
-        "dashboard.html", code=code, tokens=tokens, stats=stats
+        "dashboard.html",
+        code=code,
+        tokens=tokens,
+        stats=stats,
+        parse_result=parse_result,
+        ast=ast,
+        symbols=symbols,
     )
 
 
@@ -40,14 +55,11 @@ def parser():
 
     if request.method == "POST":
         code = request.form.get("code", "")
-        tokens = lexical_analyzer(code)
-        output = Parser(tokens).parse()
+        output = Parser(lexical_analyzer(code)).parse()
         result = output["message"]
         ast = output["ast"]
 
-    return render_template(
-        "parser.html", code=code, result=result, ast=ast
-    )
+    return render_template("parser.html", code=code, result=result, ast=ast)
 
 
 @app.route("/symbol-table", methods=["GET", "POST"])
@@ -58,8 +70,7 @@ def symbol_table():
 
     if request.method == "POST":
         code = request.form.get("code", "")
-        tokens = lexical_analyzer(code)
-        output = Parser(tokens).parse()
+        output = Parser(lexical_analyzer(code)).parse()
         result = output["message"]
         if output["success"]:
             symbols = SymbolTable(output["ast"]).generate()
@@ -70,7 +81,6 @@ def symbol_table():
 
 
 if __name__ == "__main__":
-    # The built-in server is for local development only.
     app.run(
         host="127.0.0.1",
         port=int(os.environ.get("PORT", "5000")),
