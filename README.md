@@ -1,24 +1,36 @@
-# CompilerCraft
+# CompilerCraft — Interactive Compiler Design Studio
 
-CompilerCraft is a Flask-based learning application that demonstrates foundational compiler phases for a small, C-like declaration language.
+CompilerCraft is a browser-based, Flask-powered learning environment that demonstrates a small, safe C-like language from source code through execution and intermediate representations.
 
-## Implemented features
+## Features
 
-- **Lexical analysis:** tokenizes keywords, identifiers, numeric and string literals, operators, delimiters, whitespace, and unknown symbols. Token output includes line and column information.
-- **Syntax analysis:** parses simple variable declarations of the form `type identifier = value;`.
-- **AST output:** displays parsed declaration nodes.
-- **Symbol table:** lists declared identifiers, data types, initial values, and the current global-scope label.
-- **Web interface:** separate pages for the lexer, parser, and symbol table.
+- Responsive IDE with starter examples, line numbers, tab indentation and compile feedback.
+- Lexer with token classes, line/column positions, comments, strings and character literals.
+- Recursive-descent parser with arithmetic, comparison and logical expression precedence.
+- AST visualization for declarations, assignments, print statements and expressions.
+- Semantic checks for duplicate declarations and undefined variables.
+- Symbol table and final variable environment.
+- Safe interpreter for the supported language subset (no Python eval, shell or arbitrary code execution).
+- Three-address-code generation, conservative numeric constant folding and illustrative stack bytecode.
+- Practice question and readable syntax/semantic/runtime errors.
 
-> Scope note: this is an educational subset, not a complete C compiler. Control-flow statements, expression precedence, nested scopes, semantic type checking, intermediate-code generation, optimization, and machine-code generation are not implemented yet.
+## Language quick start
 
-## Requirements
+```c
+int apples = 12;
+int oranges = 8;
+int total = apples + oranges;
+print(total);
 
-- Python 3.10 or newer
-- pip
+total = total * 2;
+print(total);
+```
 
-## Run locally (Windows PowerShell)
+Supported declarations use `int`, `float`, `double`, `char`, `string` and `bool`. Statements include variable declarations with initializers, assignments and `print(expression);`. Expressions support parentheses, unary signs, arithmetic, comparisons and logical operators. Every statement ends in a semicolon. Single-line comments use `//`.
 
+## Run locally
+
+Windows PowerShell:
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -26,8 +38,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-## Run locally (Linux / macOS)
-
+Linux / macOS:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -37,43 +48,23 @@ python app.py
 
 Open http://127.0.0.1:5000.
 
-## Run tests
+## Test
 
 ```bash
 python -m pip install pytest
 python -m pytest -q
 ```
 
-## Production
+## API
 
-Install dependencies and run with a production WSGI server, for example:
+- `POST /api/compile` — JSON body: `{"code":"int x = 2 + 3; print(x);"}`. Returns tokens, AST, symbols, runtime output/environment, TAC, optimized TAC and educational bytecode.
+- `GET /api/examples` — starter source snippets.
+- `GET /health` — service health check.
 
-```bash
-gunicorn app:app
-```
+## Deployment
 
-Set the hosting platform's port and other environment variables as required. Do not expose Flask's development server or interactive debugger in production.
+The included `Procfile` starts Gunicorn. Configure the host to run `gunicorn app:app --bind 0.0.0.0:$PORT`.
 
-## Project structure
+## Scope and limitations
 
-```text
-.
-├── app.py
-├── compiler/
-│   ├── lexer.py
-│   ├── parser.py
-│   └── symbol_table.py
-├── templates/
-├── static/
-├── tests/
-├── requirements.txt
-└── README.md
-```
-
-## Current limitations
-
-The parser currently accepts declarations with a single literal or identifier as the initializer. The lexer recognizes a broader set of tokens than the parser currently consumes. Unknown symbols are reported by the lexer; parser error reporting is intentionally basic.
-
-## License
-
-Add a license file before redistributing this project.
+This is an educational compiler subset, not a full C implementation. It does not yet support functions, loops, conditionals, arrays, nested scopes, pointers, full C type checking, native machine-code generation or a real CPU/OS runtime. The bytecode view is an illustrative output format, not executable native code.
