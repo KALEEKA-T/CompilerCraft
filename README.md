@@ -1,41 +1,36 @@
-# CompilerCraft
+# CompilerCraft — Interactive Compiler Design Studio
 
-CompilerCraft is an interactive, Flask-based compiler design learning studio. It demonstrates the early stages of a small C-like declaration language and makes the intermediate results visible in a browser IDE.
+CompilerCraft is a browser-based, Flask-powered learning environment that demonstrates a small, safe C-like language from source code through execution and intermediate representations.
 
-## Studio features
+## Features
 
-- **Professional IDE layout:** responsive dark workspace with a source editor, file/status indicators, pipeline overview and output tabs.
-- **Practical code examples:** load snippets for basic variables, multiple declarations, character literals, and a deliberate syntax-error example.
-- **Editor helpers:** line numbers, line count, tab indentation and clear-editor action.
-- **Lexical analysis:** token classes, source positions, unknown-symbol reporting and token distribution.
-- **Syntax analysis:** validates simple initialized declarations.
-- **AST visualization:** displays declaration nodes and their datatype, identifier and value.
-- **Symbol table:** presents identifier, datatype, initial value and global scope.
-- **Learning guide:** explains the four implemented stages and states the supported grammar and limitations.
+- Responsive IDE with starter examples, line numbers, tab indentation and compile feedback.
+- Lexer with token classes, line/column positions, comments, strings and character literals.
+- Recursive-descent parser with arithmetic, comparison and logical expression precedence.
+- AST visualization for declarations, assignments, print statements and expressions.
+- Semantic checks for duplicate declarations and undefined variables.
+- Symbol table and final variable environment.
+- Safe interpreter for the supported language subset (no Python eval, shell or arbitrary code execution).
+- Three-address-code generation, conservative numeric constant folding and illustrative stack bytecode.
+- Practice question and readable syntax/semantic/runtime errors.
 
-## Supported grammar
-
-The parser currently accepts declarations in this form:
+## Language quick start
 
 ```c
-int count = 42;
-float temperature = 23.5;
-char grade = 'A';
+int apples = 12;
+int oranges = 8;
+int total = apples + oranges;
+print(total);
+
+total = total * 2;
+print(total);
 ```
 
-Each declaration requires a supported datatype keyword, identifier, assignment operator, one literal or identifier initializer, and a semicolon.
+Supported declarations use `int`, `float`, `double`, `char`, `string` and `bool`. Statements include variable declarations with initializers, assignments and `print(expression);`. Expressions support parentheses, unary signs, arithmetic, comparisons and logical operators. Every statement ends in a semicolon. Single-line comments use `//`.
 
-## Current limitations
+## Run locally
 
-CompilerCraft is an educational subset, not a complete C compiler. It does not yet implement expression parsing or operator precedence, declarations without initializers, functions, nested scopes, semantic type checking, runtime execution, intermediate-code generation, optimization, or machine-code generation. The pipeline visualizes the phases that are implemented; it does not imply those future phases are already functional.
-
-## Requirements
-
-- Python 3.10 or newer
-- pip
-
-## Run locally (Windows PowerShell)
-
+Windows PowerShell:
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -43,8 +38,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-## Run locally (Linux / macOS)
-
+Linux / macOS:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -54,41 +48,23 @@ python app.py
 
 Open http://127.0.0.1:5000.
 
-## Run tests
+## Test
 
 ```bash
 python -m pip install pytest
 python -m pytest -q
 ```
 
-## Production
+## API
 
-The repository includes a `Procfile` for Gunicorn-based hosting. Configure the service to run:
+- `POST /api/compile` — JSON body: `{"code":"int x = 2 + 3; print(x);"}`. Returns tokens, AST, symbols, runtime output/environment, TAC, optimized TAC and educational bytecode.
+- `GET /api/examples` — starter source snippets.
+- `GET /health` — service health check.
 
-```bash
-gunicorn app:app --bind 0.0.0.0:$PORT
-```
+## Deployment
 
-The included GitHub Actions workflow runs the test suite on pushes and pull requests targeting `main`.
+The included `Procfile` starts Gunicorn. Configure the host to run `gunicorn app:app --bind 0.0.0.0:$PORT`.
 
-## Project structure
+## Scope and limitations
 
-```text
-.
-├── app.py
-├── compiler/
-│   ├── lexer.py
-│   ├── parser.py
-│   └── symbol_table.py
-├── templates/
-├── static/
-│   ├── css/
-│   └── js/
-├── tests/
-├── requirements.txt
-└── README.md
-```
-
-## License
-
-Add a license file before redistributing this project.
+This is an educational compiler subset, not a full C implementation. It does not yet support functions, loops, conditionals, arrays, nested scopes, pointers, full C type checking, native machine-code generation or a real CPU/OS runtime. The bytecode view is an illustrative output format, not executable native code.
