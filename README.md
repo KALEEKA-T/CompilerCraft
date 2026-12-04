@@ -37,17 +37,19 @@ The diagram below summarizes the stages and outputs exposed by the workspace.
 
 ![CompilerCraft compiler pipeline](docs/assets/compiler-pipeline.svg)
 
-### Application screenshots
+### Live application screenshots
 
-The live workspace includes an editor, compiler-phase navigation and result panels for tokens, AST, symbols, runtime, three-address code, optimization and bytecode.
+These screenshots are captured automatically from the deployed Railway website using a headless Chromium browser and Playwright. The workflow loads the live workspace, compiles a sample program, and captures the actual UI.
 
-> **Screenshot contribution:** Add genuine captures from the live application to `docs/screenshots/` (suggested filenames: `workspace.png`, `ast-and-symbols.png`, and `runtime-and-codegen.png`). Then replace this note with the image links below. Use browser screenshots of the running app rather than mockups so visitors can see the actual interface.
+| Workspace | Parser & AST |
+|---|---|
+| ![CompilerCraft live workspace](docs/screenshots/workspace.png) | ![CompilerCraft AST and symbols](docs/screenshots/ast-and-symbols.png) |
 
-<!-- Add verified live screenshots here:
-![CompilerCraft workspace](docs/screenshots/workspace.png)
-![AST and symbol table](docs/screenshots/ast-and-symbols.png)
-![Runtime and code generation](docs/screenshots/runtime-and-codegen.png)
--->
+**Runtime and execution results**
+
+![CompilerCraft runtime output](docs/screenshots/runtime-and-codegen.png)
+
+Screenshots are refreshed by [Capture live application screenshots](.github/workflows/capture-screenshots.yml) on pushes to `main` (except screenshot-only commits) and can also be run manually from GitHub Actions.
 
 ## Key Features
 
