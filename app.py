@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask, render_template, request
 
 from compiler.lexer import lexical_analyzer
@@ -12,99 +14,65 @@ def home():
     return render_template("index.html")
 
 
-# -----------------------------
-# Lexer
-# -----------------------------
 @app.route("/dashboard", methods=["GET", "POST"])
 def dashboard():
-
     code = ""
     tokens = []
     stats = {}
 
     if request.method == "POST":
-
-        code = request.form["code"]
-
+        code = request.form.get("code", "")
         tokens = lexical_analyzer(code)
-
         for token in tokens:
-
             token_type = token["type"]
-
             stats[token_type] = stats.get(token_type, 0) + 1
 
     return render_template(
-        "dashboard.html",
-        code=code,
-        tokens=tokens,
-        stats=stats
+        "dashboard.html", code=code, tokens=tokens, stats=stats
     )
 
 
-# -----------------------------
-# Parser
-# -----------------------------
 @app.route("/parser", methods=["GET", "POST"])
 def parser():
-
     code = ""
     result = None
     ast = []
 
     if request.method == "POST":
-
-        code = request.form["code"]
-
+        code = request.form.get("code", "")
         tokens = lexical_analyzer(code)
-
-        parser = Parser(tokens)
-
-        output = parser.parse()
-
+        output = Parser(tokens).parse()
         result = output["message"]
-
         ast = output["ast"]
 
     return render_template(
-        "parser.html",
-        code=code,
-        result=result,
-        ast=ast
+        "parser.html", code=code, result=result, ast=ast
     )
 
 
-# -----------------------------
-# Symbol Table
-# -----------------------------
 @app.route("/symbol-table", methods=["GET", "POST"])
 def symbol_table():
-
     code = ""
     symbols = []
+    result = None
 
     if request.method == "POST":
-
-        code = request.form["code"]
-
+        code = request.form.get("code", "")
         tokens = lexical_analyzer(code)
-
-        parser = Parser(tokens)
-
-        output = parser.parse()
-
+        output = Parser(tokens).parse()
+        result = output["message"]
         if output["success"]:
-
-            table = SymbolTable(output["ast"])
-
-            symbols = table.generate()
+            symbols = SymbolTable(output["ast"]).generate()
 
     return render_template(
-        "symbol_table.html",
-        code=code,
-        symbols=symbols
+        "symbol_table.html", code=code, symbols=symbols, result=result
     )
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # The built-in server is for local development only.
+    app.run(
+        host="127.0.0.1",
+        port=int(os.environ.get("PORT", "5000")),
+        debug=os.environ.get("FLASK_DEBUG", "0") == "1",
+    )
