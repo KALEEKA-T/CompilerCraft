@@ -1,253 +1,115 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>CompilerCraft IDE</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/dashboard.css') }}">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CompilerCraft interactive compiler design IDE. Explore lexical analysis, parsing, ASTs and symbol tables.">
+  <title>CompilerCraft Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
 </head>
+<body class="ide-body">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">C</span><span>Compiler<span class="brand-accent">Craft</span><small>LEARNING STUDIO</small></span></a>
+    <div class="topbar-center"><span class="live-dot"></span> WORKSPACE <span class="topbar-divider">/</span> <strong>Untitled.c</strong></div>
+    <div class="topbar-right"><span class="language-pill">C-LIKE · EDUCATIONAL</span><a class="docs-link" href="{{ url_for('home') }}">← Home</a></div>
+  </header>
 
-<body>
+  <main class="ide-shell">
+    <section class="welcome-row">
+      <div><p class="eyebrow">COMPILER DESIGN / INTERACTIVE LAB</p><h1>Compiler Studio</h1><p class="welcome-copy">Write code, inspect each compiler phase, and understand how source becomes structured data.</p></div>
+      <div class="workspace-status"><span class="status-indicator"></span> LOCAL WORKSPACE <span class="status-separator">·</span> PYTHON ENGINE</div>
+    </section>
 
-<div class="dashboard">
+    <section class="pipeline-card">
+      <div class="section-kicker">COMPILER PIPELINE <span>01 — 04</span></div>
+      <div class="pipeline">
+        <div class="pipeline-step {% if tokens %}is-complete{% else %}is-current{% endif %}" data-phase="editor"><span class="step-icon">⌘</span><span><b>Source code</b><small>Input program</small></span><i>01</i></div>
+        <div class="pipeline-connector {% if tokens %}is-complete{% endif %}"></div>
+        <div class="pipeline-step {% if tokens %}is-complete{% else %}is-idle{% endif %}" data-phase="tokens"><span class="step-icon">▤</span><span><b>Lexical analysis</b><small>Tokens</small></span><i>02</i></div>
+        <div class="pipeline-connector {% if parse_result and ast %}is-complete{% endif %}"></div>
+        <div class="pipeline-step {% if parse_result and ast %}is-complete{% elif tokens %}is-current{% else %}is-idle{% endif %}" data-phase="syntax"><span class="step-icon">⌘</span><span><b>Syntax analysis</b><small>AST</small></span><i>03</i></div>
+        <div class="pipeline-connector {% if symbols %}is-complete{% endif %}"></div>
+        <div class="pipeline-step {% if symbols %}is-complete{% elif tokens %}is-current{% else %}is-idle{% endif %}" data-phase="symbols"><span class="step-icon">▦</span><span><b>Symbol table</b><small>Identifiers</small></span><i>04</i></div>
+      </div>
+      <p class="pipeline-note">This learning build implements tokenization, simple initialized declarations, AST output and a global symbol table.</p>
+    </section>
 
-    <!-- Sidebar -->
-
-    <aside class="sidebar">
-
-        <h2>CompilerCraft</h2>
-
-        <ul>
-
-    <li class="active">
-        <a href="/dashboard">📄 Lexical Analyzer</a>
-    </li>
-
-    <li>
-        <a href="/parser">📘 Parser</a>
-    </li>
-
-    <li>
-        <a href="/symbol-table">📚 Symbol Table</a>
-    </li>
-
-    <li>
-        <a href="#">⚙ Runtime Environment</a>
-    </li>
-
-    <li>
-        <a href="#">🔄 Three Address Code</a>
-    </li>
-
-    <li>
-        <a href="#">📊 Optimization</a>
-    </li>
-
-    <li>
-        <a href="#">💻 Code Generation</a>
-    </li>
-
-    <li>
-        <a href="#">📝 Practice</a>
-    </li>
-
-</ul>
-    </aside>
-
-    <!-- Main Area -->
-
-    <main class="workspace">
-
-        <h1>Lexical Analyzer</h1>
-
-        <p class="subtitle">
-            Enter your C code and click <strong>Analyze Code</strong>.
-        </p>
-
-        <form method="POST">
-
-            <textarea
-                name="code"
-                placeholder="Write your C code here...">{{ code }}</textarea>
-
-            <br>
-
-            <button class="btn" type="submit">
-
-                Analyze Code
-
-            </button>
-
+    <section class="ide-grid">
+      <div class="editor-panel panel">
+        <div class="panel-heading"><div><span class="panel-index">01</span><h2>Source editor</h2></div><span class="file-type">● C SOURCE</span></div>
+        <form method="POST" id="compiler-form">
+          <div class="editor-toolbar">
+            <label for="example-picker">START WITH AN EXAMPLE</label>
+            <select id="example-picker" aria-label="Load a coding example">
+              <option value="">Choose a snippet…</option>
+              <option value="basic">01 · Variables and values</option>
+              <option value="multiple">02 · Multiple declarations</option>
+              <option value="strings">03 · Character and string</option>
+              <option value="invalid">04 · Missing semicolon (error demo)</option>
+            </select>
+          </div>
+          <div class="code-window">
+            <div class="line-gutter" id="line-gutter">1</div>
+            <textarea id="code-editor" name="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Source code editor" placeholder="// Select an example or write a simple declaration…">{{ code }}</textarea>
+          </div>
+          <div class="editor-footer"><span><span class="footer-dot"></span> Ready to compile</span><span id="line-count">1 line</span></div>
+          <div class="editor-actions"><button class="run-button" type="submit"><span>▶</span> Compile program</button><button class="clear-button" type="button" id="clear-editor">Clear editor</button></div>
         </form>
+        <div class="supported-note"><span>ⓘ</span><span><b>Supported grammar</b><br>Declarations like <code>int total = 42;</code> · one literal or identifier initializer per declaration.</span></div>
+      </div>
 
+      <div class="results-panel panel">
+        <div class="panel-heading results-heading"><div><span class="panel-index">02</span><h2>Compiler output</h2></div>{% if tokens %}<span class="result-badge success"><i></i> ANALYSIS COMPLETE</span>{% else %}<span class="result-badge idle"><i></i> AWAITING INPUT</span>{% endif %}</div>
         {% if tokens %}
-
-        <!-- Summary -->
-
-        <div class="summary-grid">
-
-            <div class="card">
-
-                <h3>Total Tokens</h3>
-
-                <p>{{ tokens|length }}</p>
-
-            </div>
-
-            <div class="card">
-
-                <h3>Token Types</h3>
-
-                <p>{{ stats|length }}</p>
-
-            </div>
-
+        <div class="metric-row">
+          <div class="metric"><small>TOKENS FOUND</small><strong>{{ tokens|length }}</strong><span>Lexical units</span></div>
+          <div class="metric"><small>TOKEN TYPES</small><strong>{{ stats|length }}</strong><span>Unique categories</span></div>
+          <div class="metric"><small>DECLARATIONS</small><strong>{{ ast|length }}</strong><span>Parsed nodes</span></div>
         </div>
-
-        <!-- Token Table -->
-
-        <h2 class="output-title">
-
-            Lexical Analysis Output
-
-        </h2>
-
-        <table class="token-table">
-
-            <thead>
-
-                <tr>
-
-                    <th>#</th>
-
-                    <th>Line</th>
-
-                    <th>Column</th>
-
-                    <th>Token</th>
-
-                    <th>Type</th>
-
-                    <th>Error</th>
-
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                {% for token in tokens %}
-
-                <tr {% if token.type == "UNKNOWN" %}class="error-row"{% endif %}>
-
-                    <td>{{ loop.index }}</td>
-
-                    <td>{{ token.line }}</td>
-
-                    <td>{{ token.column }}</td>
-
-                    <td>
-
-                        <strong>{{ token.token }}</strong>
-
-                    </td>
-
-                    <td>
-
-                        <span class="badge badge-{{ token.type }}">
-
-                            {{ token.type }}
-
-                        </span>
-
-                    </td>
-
-                    <td>
-
-                        {% if token.error %}
-
-                            <span class="error-text">
-
-                                {{ token.error }}
-
-                            </span>
-
-                        {% else %}
-
-                            —
-
-                        {% endif %}
-
-                    </td>
-
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-        <!-- Statistics -->
-
-        <div class="stats-card">
-
-            <h2>Token Statistics</h2>
-
-            <table class="token-table">
-
-                <thead>
-
-                    <tr>
-
-                        <th>Category</th>
-
-                        <th>Count</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    {% for category, count in stats.items() %}
-
-                    <tr>
-
-                        <td>{{ category }}</td>
-
-                        <td>{{ count }}</td>
-
-                    </tr>
-
-                    {% endfor %}
-
-                    <tr>
-
-                        <th>Total Tokens</th>
-
-                        <th>{{ tokens|length }}</th>
-
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
+        {% else %}
+        <div class="empty-state"><div class="empty-illustration"><span>⌘</span><span>▤</span><span>▦</span></div><h3>Your results will appear here</h3><p>Load an example and compile it to explore tokens, syntax trees and the symbol table.</p><div class="empty-chips"><span>Lexer</span><span>Parser</span><span>AST</span><span>Symbols</span></div></div>
         {% endif %}
 
-    </main>
+        <div class="output-tabs" role="tablist" aria-label="Compiler output views">
+          <button class="output-tab active" type="button" data-tab="tokens" role="tab" aria-selected="true">Tokens <span>{{ tokens|length }}</span></button>
+          <button class="output-tab" type="button" data-tab="ast" role="tab" aria-selected="false">AST <span>{{ ast|length }}</span></button>
+          <button class="output-tab" type="button" data-tab="symbols" role="tab" aria-selected="false">Symbol table <span>{{ symbols|length }}</span></button>
+          <button class="output-tab" type="button" data-tab="flow" role="tab" aria-selected="false">How it works</button>
+        </div>
 
-</div>
-
+        <div class="output-content">
+          <section class="tab-pane active" data-pane="tokens" role="tabpanel">
+            {% if tokens %}
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>LINE</th><th>LEXEME</th><th>TOKEN CLASS</th><th>STATUS</th></tr></thead><tbody>
+              {% for token in tokens %}<tr><td class="muted-cell">{{ token.line }}:{{ token.column }}</td><td class="lexeme">{{ token.token }}</td><td><span class="token-tag tag-{{ token.type|lower }}">{{ token.type }}</span></td><td>{% if token.type == "UNKNOWN" %}<span class="error-label">Unknown</span>{% else %}<span class="ok-label">Valid</span>{% endif %}</td></tr>{% endfor %}
+            </tbody></table></div>
+            <div class="stats-wrap"><div class="mini-heading">TOKEN DISTRIBUTION</div>{% for category, count in stats.items() %}<div class="stat-line"><span>{{ category }}</span><div class="stat-track"><i style="width: {{ (count / (tokens|length) * 100)|round(1) }}%"></i></div><b>{{ count }}</b></div>{% endfor %}</div>
+            {% else %}<div class="tab-empty"><span>▤</span><p>Compile a program to inspect its lexical tokens.</p></div>{% endif %}
+          </section>
+          <section class="tab-pane" data-pane="ast" role="tabpanel">
+            {% if parse_result %}<div class="parse-message {% if ast %}parse-success{% else %}parse-error{% endif %}"><b>{% if ast %}✓ Syntax accepted{% else %}⚠ Syntax error{% endif %}</b><span>{{ parse_result }}</span></div>{% endif %}
+            {% if ast %}<div class="mini-heading">ABSTRACT SYNTAX TREE</div><div class="ast-tree"><div class="ast-root">Program <small>{{ ast|length }} declaration(s)</small></div>{% for node in ast %}<div class="ast-node"><span class="tree-branch">└─</span><div class="ast-card"><b>{{ node.node }}</b><div class="ast-fields"><span><small>TYPE</small>{{ node.datatype }}</span><span><small>IDENTIFIER</small>{{ node.identifier }}</span><span><small>VALUE</small>{{ node.value }}</span></div></div></div>{% endfor %}</div>{% elif not parse_result %}<div class="tab-empty"><span>⌘</span><p>The parser's abstract syntax tree will appear here.</p></div>{% endif %}
+          </section>
+          <section class="tab-pane" data-pane="symbols" role="tabpanel">
+            {% if symbols %}<div class="mini-heading">GLOBAL SCOPE · {{ symbols|length }} SYMBOL(S)</div><div class="table-scroll"><table class="data-table"><thead><tr><th>IDENTIFIER</th><th>TYPE</th><th>VALUE</th><th>SCOPE</th></tr></thead><tbody>{% for symbol in symbols %}<tr><td class="lexeme">{{ symbol.identifier }}</td><td>{{ symbol.datatype }}</td><td class="lexeme">{{ symbol.value }}</td><td><span class="scope-tag">{{ symbol.scope }}</span></td></tr>{% endfor %}</tbody></table></div>{% elif parse_result and not ast %}<div class="tab-empty"><span>⚠</span><p>Symbol table generation requires valid syntax.</p></div>{% else %}<div class="tab-empty"><span>▦</span><p>Declared identifiers and their values will appear here.</p></div>{% endif %}
+          </section>
+          <section class="tab-pane" data-pane="flow" role="tabpanel">
+            <div class="explain-list">
+              <article><span class="explain-number">01</span><div><b>Lexical analysis</b><p>The lexer scans characters and groups them into tokens such as keywords, identifiers, literals, operators and delimiters.</p></div></article>
+              <article><span class="explain-number">02</span><div><b>Syntax analysis</b><p>The parser checks the declaration pattern: datatype → identifier → assignment → value → semicolon.</p></div></article>
+              <article><span class="explain-number">03</span><div><b>Abstract syntax tree</b><p>Each accepted declaration becomes a structured node containing its datatype, identifier and initializer.</p></div></article>
+              <article><span class="explain-number">04</span><div><b>Symbol table</b><p>The symbol table collects each declaration's identifier, datatype, value and current global scope.</p></div></article>
+            </div>
+            <div class="scope-warning">Current scope: this is an educational subset, not a complete C compiler. Expressions, functions, nested scopes and code generation are not implemented.</div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <footer class="studio-footer"><span>CompilerCraft Studio <b>·</b> Learn compiler design by doing</span><span>LEXER <i>→</i> PARSER <i>→</i> AST <i>→</i> SYMBOL TABLE</span></footer>
+  </main>
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
 </body>
-
 </html>
