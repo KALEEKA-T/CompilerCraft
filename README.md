@@ -2,6 +2,12 @@
 
 CompilerCraft is a browser-based, Flask-powered learning environment that demonstrates a small, safe C-like language from source code through execution and intermediate representations.
 
+## Live Demo
+
+**Try CompilerCraft here:** https://compilercraft-production.up.railway.app/
+
+The live application is deployed on Railway. Open the link to use the interactive compiler studio directly in your browser.
+
 ## Features
 
 - Responsive IDE with starter examples, line numbers, tab indentation and compile feedback.
@@ -33,7 +39,7 @@ Supported declarations use `int`, `float`, `double`, `char`, `string` and `bool`
 Windows PowerShell:
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\\.venv\\Scripts\\Activate.ps1
 python -m pip install -r requirements.txt
 python app.py
 ```
@@ -57,7 +63,7 @@ python -m pytest -q
 
 ## API
 
-- `POST /api/compile` — JSON body: `{"code":"int x = 2 + 3; print(x);"}`. Returns tokens, AST, symbols, runtime output/environment, TAC, optimized TAC and educational bytecode.
+- `POST /api/compile` — JSON body: `{"code":"int x = 2 + 3; print(x);" }`. Returns tokens, AST, symbols, runtime output/environment, TAC, optimized TAC and educational bytecode.
 - `GET /api/examples` — starter source snippets.
 - `GET /health` — service health check.
 
