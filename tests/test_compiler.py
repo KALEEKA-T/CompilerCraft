@@ -57,8 +57,21 @@ def test_homepage_and_tool_routes_render():
     assert client.get("/symbol-table").status_code == 200
 
 
-def test_dashboard_post_returns_lexer_output():
+def test_dashboard_post_returns_compiler_pipeline_views():
     app.config.update(TESTING=True)
-    response = app.test_client().post("/dashboard", data={"code": "int x = 1;"})
+    response = app.test_client().post(
+        "/dashboard", data={"code": "int x = 1; float price = 4.5;"}
+    )
     assert response.status_code == 200
-    assert b"Lexical Analysis Output" in response.data
+    assert b"Compiler output" in response.data
+    assert b"TOKEN DISTRIBUTION" in response.data
+    assert b"ABSTRACT SYNTAX TREE" in response.data
+    assert b"GLOBAL SCOPE" in response.data
+
+
+def test_practical_example_declarations_parse_together():
+    code = "int apples = 12;\nint oranges = 8;\nfloat total = 20.0;"
+    result = Parser(lexical_analyzer(code)).parse()
+    assert result["success"] is True
+    assert len(result["ast"]) == 3
+    assert len(SymbolTable(result["ast"]).generate()) == 3
