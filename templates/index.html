@@ -3,30 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CompilerCraft</title>
-
+    <meta name="description" content="CompilerCraft is an interactive compiler design studio for exploring lexical analysis, parsing, and symbol tables.">
+    <title>CompilerCraft | Interactive Compiler Design Studio</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
 <body>
-
-<div class="hero">
-
-    <h1>CompilerCraft</h1>
-
-    <h2>Interactive Compiler Design Studio</h2>
-
-    <p>Learn • Build • Visualize • Practice</p>
-
-    <<a href="/dashboard" class="btn">
-    Launch Compiler Studio
-</a>>Launch Compiler Studio</<a href="/dashboard" class="btn">
-    Launch Compiler Studio
-</a>>
-
-</div>
-
-<script src="{{ url_for('static', filename='js/script.js') }}"></script>
-
+    <main class="hero">
+        <h1>CompilerCraft</h1>
+        <h2>Interactive Compiler Design Studio</h2>
+        <p>Learn • Build • Visualize • Practice</p>
+        <a href="{{ url_for('dashboard') }}" class="btn">Launch Compiler Studio</a>
+    </main>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>
