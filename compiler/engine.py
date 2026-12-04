@@ -203,7 +203,7 @@ def compile_source(source):
             value = _evaluate(stmt["value"], env); env[name] = value
             result = emit_expr(stmt["value"]); tac.append(f"{name} = {result}")
         elif kind == "Print":
-            value = _evaluate(stmt["value"], env); output.append(str(value))
+            value = _evaluate(stmt["value"], env); output.append(str(int(value) if isinstance(value, float) and value.is_integer() else value))
             result = emit_expr(stmt["value"]); tac.append(f"PRINT {result}")
 
     optimized = []
