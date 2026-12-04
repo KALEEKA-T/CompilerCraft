@@ -1,16 +1,33 @@
 # CompilerCraft
 
-CompilerCraft is a Flask-based learning application that demonstrates foundational compiler phases for a small, C-like declaration language.
+CompilerCraft is an interactive, Flask-based compiler design learning studio. It demonstrates the early stages of a small C-like declaration language and makes the intermediate results visible in a browser IDE.
 
-## Implemented features
+## Studio features
 
-- **Lexical analysis:** tokenizes keywords, identifiers, numeric and string literals, operators, delimiters, whitespace, and unknown symbols. Token output includes line and column information.
-- **Syntax analysis:** parses simple variable declarations of the form `type identifier = value;`.
-- **AST output:** displays parsed declaration nodes.
-- **Symbol table:** lists declared identifiers, data types, initial values, and the current global-scope label.
-- **Web interface:** separate pages for the lexer, parser, and symbol table.
+- **Professional IDE layout:** responsive dark workspace with a source editor, file/status indicators, pipeline overview and output tabs.
+- **Practical code examples:** load snippets for basic variables, multiple declarations, character literals, and a deliberate syntax-error example.
+- **Editor helpers:** line numbers, line count, tab indentation and clear-editor action.
+- **Lexical analysis:** token classes, source positions, unknown-symbol reporting and token distribution.
+- **Syntax analysis:** validates simple initialized declarations.
+- **AST visualization:** displays declaration nodes and their datatype, identifier and value.
+- **Symbol table:** presents identifier, datatype, initial value and global scope.
+- **Learning guide:** explains the four implemented stages and states the supported grammar and limitations.
 
-> Scope note: this is an educational subset, not a complete C compiler. Control-flow statements, expression precedence, nested scopes, semantic type checking, intermediate-code generation, optimization, and machine-code generation are not implemented yet.
+## Supported grammar
+
+The parser currently accepts declarations in this form:
+
+```c
+int count = 42;
+float temperature = 23.5;
+char grade = 'A';
+```
+
+Each declaration requires a supported datatype keyword, identifier, assignment operator, one literal or identifier initializer, and a semicolon.
+
+## Current limitations
+
+CompilerCraft is an educational subset, not a complete C compiler. It does not yet implement expression parsing or operator precedence, declarations without initializers, functions, nested scopes, semantic type checking, runtime execution, intermediate-code generation, optimization, or machine-code generation. The pipeline visualizes the phases that are implemented; it does not imply those future phases are already functional.
 
 ## Requirements
 
@@ -46,13 +63,13 @@ python -m pytest -q
 
 ## Production
 
-Install dependencies and run with a production WSGI server, for example:
+The repository includes a `Procfile` for Gunicorn-based hosting. Configure the service to run:
 
 ```bash
-gunicorn app:app
+gunicorn app:app --bind 0.0.0.0:$PORT
 ```
 
-Set the hosting platform's port and other environment variables as required. Do not expose Flask's development server or interactive debugger in production.
+The included GitHub Actions workflow runs the test suite on pushes and pull requests targeting `main`.
 
 ## Project structure
 
@@ -65,14 +82,12 @@ Set the hosting platform's port and other environment variables as required. Do 
 │   └── symbol_table.py
 ├── templates/
 ├── static/
+│   ├── css/
+│   └── js/
 ├── tests/
 ├── requirements.txt
 └── README.md
 ```
-
-## Current limitations
-
-The parser currently accepts declarations with a single literal or identifier as the initializer. The lexer recognizes a broader set of tokens than the parser currently consumes. Unknown symbols are reported by the lexer; parser error reporting is intentionally basic.
 
 ## License
 
