@@ -373,7 +373,7 @@ def _execute(statements, scopes, functions, output, symbols, runtime_events, cal
             target = next((s for s in reversed(scopes) if name in s), None)
             if target is None:
                 raise CompileError(f"Semantic error: '{name}' is not declared")
-            value = _evaluate(stmt["value"], scopes, functions, call_depth)
+            value = _evaluate(stmt["value"], scopes, functions, call_depth, symbols, runtime_events, output)
             _validate_type(target[name]["datatype"], value, name)
             target[name]["value"] = value
             depth = next(i for i, scope in enumerate(scopes) if scope is target)
@@ -383,7 +383,7 @@ def _execute(statements, scopes, functions, output, symbols, runtime_events, cal
                     break
             runtime_events.append({"event": "assign", "name": name, "value": value})
         elif kind == "Print":
-            value = _evaluate(stmt["value"], scopes, functions, call_depth)
+            value = _evaluate(stmt["value"], scopes, functions, call_depth, symbols, runtime_events, output)
             output.append(str(int(value) if isinstance(value, float) and value.is_integer() else value))
         elif kind == "If":
             condition = _evaluate(stmt["condition"], scopes, functions, call_depth, symbols, runtime_events, output)
@@ -395,7 +395,7 @@ def _execute(statements, scopes, functions, output, symbols, runtime_events, cal
                 raise CompileError("Runtime error: maximum nested loop depth exceeded")
             iterations = 0
             while True:
-                condition = _evaluate(stmt["condition"], scopes, functions, call_depth)
+                condition = _evaluate(stmt["condition"], scopes, functions, call_depth, symbols, runtime_events, output)
                 if not isinstance(condition, bool):
                     raise CompileError("Runtime error: while condition must be bool")
                 if not condition:
@@ -409,7 +409,7 @@ def _execute(statements, scopes, functions, output, symbols, runtime_events, cal
                 raise CompileError("Semantic error: return is only valid inside a function")
             if stmt["value"] is None:
                 raise CompileError("Semantic error: return requires a value")
-            raise ReturnSignal(_evaluate(stmt["value"], scopes, functions, call_depth))
+            raise ReturnSignal(_evaluate(stmt["value"], scopes, functions, call_depth, symbols, runtime_events, output))
 
 
 def _expr_text(node):
