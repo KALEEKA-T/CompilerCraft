@@ -65,7 +65,7 @@ class Lexer:
                         col += 1
                     kind = "FLOAT"
                 value = source[start:i]
-            elif ch in "'""":
+            elif ch == "'" or ch == '"' :
                 quote = ch
                 i += 1
                 col += 1
@@ -281,7 +281,7 @@ def _lookup_type(scopes, name):
 
 def _validate_type(datatype, value, name):
     valid = {
-        "int": lambda v: isinstance(v, int) and not isinstance(v, bool),
+        "int": lambda v: (isinstance(v, int) and not isinstance(v, bool)) or (isinstance(v, float) and v.is_integer()),
         "float": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
         "double": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
         "char": lambda v: isinstance(v, str) and len(v) == 1,
@@ -376,6 +376,11 @@ def _execute(statements, scopes, functions, output, symbols, runtime_events, cal
             value = _evaluate(stmt["value"], scopes, functions, call_depth)
             _validate_type(target[name]["datatype"], value, name)
             target[name]["value"] = value
+            depth = next(i for i, scope in enumerate(scopes) if scope is target)
+            for record in reversed(symbols):
+                if record["identifier"] == name and record["depth"] == depth:
+                    record["value"] = value
+                    break
             runtime_events.append({"event": "assign", "name": name, "value": value})
         elif kind == "Print":
             value = _evaluate(stmt["value"], scopes, functions, call_depth)
