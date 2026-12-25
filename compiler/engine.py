@@ -535,7 +535,7 @@ class IRBuilder:
                 self.blocks.append(current)
                 current = []
             current.append(ins)
-            if ins["op"] in {"branch_false", "jump", "return"}:
+            if ins["op"] in {"branch_false", "branch_bool", "jump", "return"}:
                 self.blocks.append(current)
                 current = []
         if current:
@@ -563,7 +563,7 @@ def _optimize(instructions):
                         constants[target] = folded
                         continue
         # Substitute known constants into simple uses, without crossing control-flow boundaries.
-        if ins["op"] in {"label", "jump", "branch_false", "function", "end_function"}:
+        if ins["op"] in {"label", "jump", "branch_false", "branch_bool", "function", "end_function"}:
             constants.clear()
         for name, value in constants.items():
             text = re.sub(rf"\b{re.escape(name)}\b", str(value), text)
