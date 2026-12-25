@@ -80,3 +80,62 @@ def test_empty_source_is_rejected():
     app.config.update(TESTING=True)
     response = app.test_client().post("/api/compile", json={"code":"  "})
     assert response.status_code == 400
+
+
+
+def test_boolean_literals_and_logical_expressions():
+    result = compile_source("bool enabled = true; bool allowed = enabled && false; print(allowed);")
+    assert result["environment"]["enabled"] is True
+    assert result["output"] == ["False"]
+
+
+def test_declaration_rejects_incompatible_types():
+    with pytest.raises(CompileError, match="Type error"):
+        compile_source('int count = "many";')
+
+
+def test_assignment_rejects_incompatible_types():
+    with pytest.raises(CompileError, match="Type error"):
+        compile_source('int count = 1; count = "two";')
+
+
+def test_boolean_is_not_accepted_as_integer():
+    with pytest.raises(CompileError, match="Type error"):
+        compile_source("int count = true;")
+
+
+def test_logical_operators_short_circuit():
+    result = compile_source("bool safe = false && (1 / 0 > 0); print(safe);")
+    assert result["output"] == ["False"]
+
+
+def test_non_numeric_arithmetic_has_language_error():
+    with pytest.raises(CompileError, match="numeric operands"):
+        compile_source('string label = "x"; int result = label * 2;')
+
+
+def test_assignment_updates_symbol_table_value():
+    result = compile_source("int score = 2; score = 9; print(score);")
+    assert result["symbols"][0]["value"] == 9
+
+
+def test_if_else_executes_only_selected_branch():
+    result = compile_source("int value = 0; if (true) { value = 7; } else { value = 9; } print(value);")
+    assert result["output"] == ["7"]
+    assert result["environment"]["value"] == 7
+
+
+def test_while_loop_repeats_until_condition_is_false():
+    result = compile_source("int count = 0; while (count < 3) { count = count + 1; } print(count);")
+    assert result["output"] == ["3"]
+    assert result["environment"]["count"] == 3
+
+
+def test_control_flow_requires_boolean_condition():
+    with pytest.raises(CompileError, match="condition must be bool"):
+        compile_source("if (1) { print(1); }")
+
+
+def test_while_loop_has_execution_limit():
+    with pytest.raises(CompileError, match="1000 iterations"):
+        compile_source("while (true) { print(1); }")

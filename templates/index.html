@@ -1,19 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CompilerCraft is an interactive compiler design studio for exploring lexical analysis, parsing, and symbol tables.">
-    <title>CompilerCraft | Interactive Compiler Design Studio</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <meta name="description" content="CompilerCraft is an interactive compiler engineering studio. Explore lexical analysis, parsing, semantic analysis, intermediate representations and optimization in one workspace.">
+  <meta property="og:title" content="CompilerCraft — Understand every stage of compilation">
+  <meta property="og:description" content="An interactive compiler engineering studio for learning by building, inspecting and experimenting.">
+  <title>CompilerCraft — Understand every stage of compilation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
-    <main class="hero">
-        <h1>CompilerCraft</h1>
-        <h2>Interactive Compiler Design Studio</h2>
-        <p>Learn • Build • Visualize • Practice</p>
-        <a href="{{ url_for('dashboard') }}" class="btn">Launch Compiler Studio</a>
-    </main>
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<body class="landing">
+  <header class="site-header">
+    <a class="wordmark" href="/" aria-label="CompilerCraft home"><span class="wordmark-icon">C</span><span>Compiler<span>Craft</span><small>COMPILER ENGINEERING STUDIO</small></span></a>
+    <nav aria-label="Main navigation"><a href="#pipeline">The pipeline</a><a href="#features">Capabilities</a><a href="https://github.com/KALEEKA-T/CompilerCraft" target="_blank" rel="noreferrer">Source code ↗</a></nav>
+    <a class="header-cta" href="{{ url_for('studio') }}">Open studio <span>↗</span></a>
+  </header>
+  <main>
+    <section class="hero-shell">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> AN INTERACTIVE COMPILER LAB</div>
+        <h1>See what your<br>code <em>becomes.</em></h1>
+        <p class="hero-lede">Go beyond writing code. Follow a program through tokens, syntax trees, semantic checks, execution and intermediate representations — all in one hands-on workspace.</p>
+        <div class="hero-actions"><a class="primary-cta" href="{{ url_for('studio') }}">Launch compiler studio <span>→</span></a><a class="text-cta" href="#pipeline">Explore the pipeline <span>↓</span></a></div>
+        <div class="hero-proof"><span><i></i> Browser-based workspace</span><span><i></i> Safe educational interpreter</span><span><i></i> Open source</span></div>
+      </div>
+      <div class="hero-visual" aria-label="Illustration of a source program moving through compiler stages">
+        <div class="visual-top"><span><b></b><b></b><b></b></span><label>COMPILATION / TRACE_001</label><span class="visual-live">● READY</span></div>
+        <div class="code-preview"><div class="code-line"><span>01</span><code><i>int</i> answer = 6 * 7;</code></div><div class="code-line"><span>02</span><code><i>print</i>(answer);</code></div><div class="code-line"><span>03</span><code class="comment">// inspect every stage</code></div></div>
+        <div class="flow-caption"><span>COMPILER PIPELINE</span><span>01 — 05</span></div>
+        <div class="mini-pipeline"><div class="mini-step active"><b>01</b><strong>Lex</strong><small>Tokens</small></div><div class="mini-arrow">→</div><div class="mini-step"><b>02</b><strong>Parse</strong><small>AST</small></div><div class="mini-arrow">→</div><div class="mini-step"><b>03</b><strong>Analyze</strong><small>Symbols</small></div><div class="mini-arrow">→</div><div class="mini-step"><b>04</b><strong>Execute</strong><small>Runtime</small></div><div class="mini-arrow">→</div><div class="mini-step"><b>05</b><strong>Optimize</strong><small>IR</small></div></div>
+        <div class="visual-output"><span class="output-label">PROGRAM OUTPUT</span><strong>42</strong><span class="output-status">✓ Execution completed</span></div>
+        <div class="visual-glow"></div>
+      </div>
+      <div class="hero-index">01 <span>/</span> BUILD · INSPECT · UNDERSTAND</div>
+    </section>
+    <section class="stats-strip" aria-label="Project capabilities"><div><strong>01</strong><span>Unified workspace</span></div><div><strong>08+</strong><span>Compiler learning modules</span></div><div><strong>API</strong><span>Inspectable compile pipeline</span></div><div><strong>OSS</strong><span>Built in the open</span></div></section>
+    <section class="content-section" id="pipeline">
+      <div class="section-heading"><div><div class="eyebrow">FROM SOURCE TO EXECUTION</div><h2>One program.<br><em>Every transformation.</em></h2></div><p>Understand how each compiler phase transforms information, and inspect the result instead of treating compilation as a black box.</p></div>
+      <div class="pipeline-grid">
+        <article><span>01 / FRONTEND</span><div class="feature-symbol">⌁</div><h3>Lexical analysis</h3><p>Turn characters into a positioned token stream with readable lexical diagnostics.</p></article>
+        <article><span>02 / FRONTEND</span><div class="feature-symbol">⌘</div><h3>Parsing & AST</h3><p>Explore expression precedence and the abstract syntax tree produced by the parser.</p></article>
+        <article><span>03 / SEMANTICS</span><div class="feature-symbol">▦</div><h3>Semantic analysis</h3><p>Inspect declarations, symbol information and common semantic errors.</p></article>
+        <article><span>04 / EXECUTION</span><div class="feature-symbol">▷</div><h3>Runtime environment</h3><p>Run the supported educational language subset and inspect output and variable state.</p></article>
+        <article><span>05 / INTERMEDIATE</span><div class="feature-symbol">⇄</div><h3>Intermediate code</h3><p>Trace expressions into three-address instructions and compare representations.</p></article>
+        <article><span>06 / OPTIMIZATION</span><div class="feature-symbol">◈</div><h3>Optimization lab</h3><p>See conservative constant-folding transformations and understand their effect.</p></article>
+      </div>
+    </section>
+    <section class="cta-band" id="features"><div><div class="eyebrow">YOUR TURN TO EXPERIMENT</div><h2>Make the invisible<br><em>part of the process.</em></h2><p>Write a small program, compile it, and investigate what happens at every stage.</p></div><a class="primary-cta" href="{{ url_for('studio') }}">Enter the workspace <span>→</span></a></section>
+  </main>
+  <footer class="site-footer"><a class="wordmark" href="/"><span class="wordmark-icon">C</span><span>Compiler<span>Craft</span><small>COMPILER ENGINEERING STUDIO</small></span></a><p>Built to make compiler design visible, testable and approachable.</p><a href="https://github.com/KALEEKA-T/CompilerCraft" target="_blank" rel="noreferrer">View repository ↗</a></footer>
 </body>
 </html>
