@@ -27,7 +27,7 @@ bool enabled = true;
 ## Statements
 
 ```ebnf
-program       = { statement } ;
+program       = { function | statement } ;
 statement     = declaration | assignment | print_statement | return_statement | block | if_statement | while_statement ;
 declaration   = type, identifier, "=", expression, ";" ;
 assignment    = identifier, "=", expression, ";" ;
