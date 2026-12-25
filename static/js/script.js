@@ -58,7 +58,8 @@ $("runtime-output").innerHTML='<div class="console"><div class="console-head"><i
 $("tac-output").innerHTML=codeBlock(data.tac);
 $("optimization-output").innerHTML='<div class="compare-grid"><div><div class="mini-heading">BEFORE</div>'+codeBlock(data.tac)+'</div><div><div class="mini-heading">AFTER · OPTIMIZED IR</div>'+codeBlock(data.optimized_tac)+'</div></div><p class="muted-note">The optimizer folds literal arithmetic and propagates known temporary constants within straight-line regions. It does not rewrite across control-flow boundaries.</p>';
 $("codegen-output").innerHTML='<div class="mini-heading">EDUCATIONAL STACK-MACHINE INSTRUCTIONS</div>'+codeBlock(data.bytecode)+'<p class="muted-note">This output is illustrative bytecode for the supported declaration and print subset; it is not native machine code.</p>';
-document.querySelectorAll(".pipeline-step").forEach(x=>x.classList.add("is-complete"));\n$("module-status").textContent="LATEST COMPILE";$("module-status").className="result-badge success";
+document.querySelectorAll(".pipeline-step").forEach(x=>x.classList.add("is-complete"));
+$("module-status").textContent="LATEST COMPILE";$("module-status").className="result-badge success";
 if(!$("module-view").hidden)activate(document.querySelector(".side-link.active")?.dataset.tab||"editor");
 }
 async function compile(){const source=editor.value;if(!source.trim()){showError("Enter a program before compiling.");return;}const btn=$("compile-button");btn.disabled=true;btn.textContent="Compiling…";$("compile-error").hidden=true;$("editor-state").textContent="Running compiler phases…";try{const res=await fetch("/api/compile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:source})});const data=await res.json();if(!res.ok||!data.success)throw new Error(data.error||"Compilation failed");render(data);}catch(err){showError(err.message);}finally{btn.disabled=false;btn.innerHTML="<span>▶</span> Compile & Run";}}
