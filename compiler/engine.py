@@ -178,7 +178,9 @@ class Parser:
             return {"type": "Print", "value": value}
         if token["token"] == "return":
             self.take()
-            value = None if self.peek()["token"] == ";" else self.expression()
+            if self.peek()["token"] == ";":
+                raise CompileError(f"Line {self.peek()['line']}, column {self.peek()['column']}: return requires a value")
+            value = self.expression()
             self.expect(";")
             return {"type": "Return", "value": value}
         if token["token"] == "if":
