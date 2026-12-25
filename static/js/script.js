@@ -6,7 +6,10 @@ basics:"int apples = 12;\nint oranges = 8;\nint total = apples + oranges;\nprint
 expressions:"int base = 6;\nint height = 7;\nint area = base * height / 2;\nprint(area);",
 assignment:"int score = 10;\nscore = score + 5;\nprint(score);",
 strings:'string greeting = "Hello, CompilerCraft!";\nchar grade = \'A\';\nprint(greeting);\nprint(grade);',
-scopes:"int value = 1;\n{\n    int value = 2;\n    print(value);\n}\nprint(value);",\nfunctions:"int add(int left, int right) {\n    return left + right;\n}\nint total = add(4, 5);\nprint(total);",\ncontrol:"int count = 0;\nwhile (count < 3) {\n    count = count + 1;\n}\nif (count == 3) {\n    print(count);\n} else {\n    print(0);\n}",\nerror:"int value = 4\nprint(value);"
+scopes:"int value = 1;\n{\n    int value = 2;\n    print(value);\n}\nprint(value);",
+functions:"int add(int left, int right) {\n    return left + right;\n}\nint total = add(4, 5);\nprint(total);",
+control:"int count = 0;\nwhile (count < 3) {\n    count = count + 1;\n}\nif (count == 3) {\n    print(count);\n} else {\n    print(0);\n}",
+error:"int value = 4\nprint(value);"
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function sync(){const n=editor.value.split("\n").length;gutter.textContent=Array.from({length:n},(_,i)=>i+1).join("\n");$("line-count").textContent=n+(n===1?" line":" lines");}
