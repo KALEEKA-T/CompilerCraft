@@ -31,7 +31,8 @@ document.querySelectorAll(".side-link").forEach(b=>b.classList.toggle("active",b
 if(overview){$("page-title").textContent="Build. Compile. Understand.";$("welcome-copy")?.removeAttribute("hidden");return;}
 const info=moduleInfo[tab];if(!info)return;
 $("page-title").textContent=info.title;
-$("module-title").textContent=info.title;\nif(!$("module-code-editor").value.trim() && editor.value.trim())$("module-code-editor").value=editor.value;\n$("module-line-gutter").textContent=$("module-code-editor").value.split("\\n").map((_,i)=>i+1).join("\\n");
+$("module-title").textContent=info.title;
+if(!$("module-code-editor").value.trim() && editor.value.trim())$("module-code-editor").value=editor.value;\n$("module-line-gutter").textContent=$("module-code-editor").value.split("\\n").map((_,i)=>i+1).join("\\n");
 $("module-description").textContent=info.description;
 $("module-panel-title").textContent=info.panel;
 $("module-index").textContent=info.index;
@@ -63,7 +64,10 @@ $("module-status").textContent="LATEST COMPILE";$("module-status").className="re
 if(!$("module-view").hidden)activate(document.querySelector(".side-link.active")?.dataset.tab||"editor");
 }
 async function compile(source=editor.value, moduleMode=false){if(!source.trim()){showError("Enter a program before compiling.");return;}const btn=moduleMode?$("module-run-button"):$("compile-button");btn.disabled=true;btn.textContent="Analyzing…";if(moduleMode){$("module-compile-error").hidden=true;$("module-editor-state").textContent="Running compiler phases…";}else{$("compile-error").hidden=true;$("editor-state").textContent="Running compiler phases…";}try{const res=await fetch("/api/compile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:source})});const data=await res.json();if(!res.ok||!data.success)throw new Error(data.error||"Compilation failed");render(data);}catch(err){if(moduleMode){$("module-compile-error").hidden=false;$("module-compile-error").textContent=err.message;$("module-editor-state").textContent="Analysis failed";}else showError(err.message);}finally{btn.disabled=false;btn.innerHTML=moduleMode?"<span>▶</span> Analyze in this module":"<span>▶</span> Compile & Run";}}
-$("compile-button").addEventListener("click",()=>compile());\n$("module-run-button").addEventListener("click",()=>compile($("module-code-editor").value,true));\n$("module-example-picker").addEventListener("change",e=>{if(examples[e.target.value]){const value=examples[e.target.value];$("module-code-editor").value=value;$("module-line-gutter").textContent=value.split("\\n").map((_,i)=>i+1).join("\\n");$("module-editor-state").textContent="Example loaded · ready to analyze";}});\n$("module-code-editor").addEventListener("input",()=>{$("module-line-gutter").textContent=$("module-code-editor").value.split("\\n").map((_,i)=>i+1).join("\\n");$("module-editor-state").textContent="Source changed · ready to analyze";});
+$("compile-button").addEventListener("click",()=>compile());
+$("module-run-button").addEventListener("click",()=>compile($("module-code-editor").value,true));
+$("module-example-picker").addEventListener("change",e=>{if(examples[e.target.value]){const value=examples[e.target.value];$("module-code-editor").value=value;$("module-line-gutter").textContent=value.split("\\n").map((_,i)=>i+1).join("\\n");$("module-editor-state").textContent="Example loaded · ready to analyze";}});
+$("module-code-editor").addEventListener("input",()=>{$("module-line-gutter").textContent=$("module-code-editor").value.split("\\n").map((_,i)=>i+1).join("\\n");$("module-editor-state").textContent="Source changed · ready to analyze";});
 $("example-picker").addEventListener("change",e=>{if(examples[e.target.value]){editor.value=examples[e.target.value];sync();editor.focus();}});
 $("clear-editor").addEventListener("click",()=>{editor.value="";sync();latest=null;$("compile-error").hidden=true;$("editor-state").textContent="Editor cleared";$("compile-badge").className="result-badge idle";$("compile-badge").textContent="AWAITING INPUT";document.querySelectorAll(".pipeline-step").forEach((x,i)=>x.classList.toggle("is-current",i===0));});
 $("load-expression").addEventListener("click",()=>{editor.value=examples.expressions;sync();activate("editor");});
