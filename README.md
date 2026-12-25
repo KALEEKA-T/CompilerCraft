@@ -58,11 +58,11 @@ Screenshots are refreshed by [Capture live application screenshots](.github/work
 | **Source editor** | Starter programs, line numbers, tab indentation, compile feedback |
 | **Lexical analysis** | Lexemes, token categories, source line and column |
 | **Parsing & AST** | Recursive-descent parsing and a visual abstract syntax tree |
-| **Semantic checks** | Duplicate declarations, undeclared-variable errors and declaration/assignment type validation |
-| **Symbol table** | Identifier, declared type, value and scope |
+| **Semantic checks** | Lexical scope resolution, same-scope redeclaration checks, typed assignments and function signature validation |
+| **Symbol table** | Identifier, declared type, value, lexical scope and nesting depth |
 | **Runtime** | Educational interpretation, printed output, final variable environment and short-circuit logical evaluation |
-| **Intermediate code** | Three-address-code (TAC) generation |
-| **Optimization** | Conservative numeric constant-folding comparison |
+| **Intermediate code** | Three-address instructions, labels, conditional branches, jumps, calls, returns and basic blocks |
+| **Optimization** | Conservative constant folding and straight-line constant propagation |
 | **Code generation** | Illustrative stack-machine bytecode |
 | **Practice lab** | Short knowledge check with immediate feedback |
 
