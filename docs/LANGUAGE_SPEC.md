@@ -28,10 +28,13 @@ bool enabled = true;
 
 ```ebnf
 program       = { statement } ;
-statement     = declaration | assignment | print_statement ;
+statement     = declaration | assignment | print_statement | if_statement | while_statement ;
 declaration   = type, identifier, "=", expression, ";" ;
 assignment    = identifier, "=", expression, ";" ;
 print_statement = "print", "(", expression, ")", ";" ;
+if_statement  = "if", "(", expression, ")", block, [ "else", block ] ;
+while_statement = "while", "(", expression, ")", block ;
+block         = "{", { statement }, "}" ;
 type          = "int" | "float" | "double" | "char" | "string" | "bool" ;
 ```
 
@@ -50,7 +53,7 @@ Operators, from lower to higher precedence:
 | 5 | `+`, `-` |
 | 6 | `*`, `/`, `%` |
 
-Logical AND and OR use short-circuit evaluation. Arithmetic operators require numeric operands. Division and modulo by zero produce a runtime diagnostic.
+Logical AND and OR use short-circuit evaluation. `if` and `while` conditions must evaluate to Boolean values. `while` loops are capped at 1,000 iterations per loop execution and nested loop depth is capped at 32 to keep the hosted teaching environment responsive. Arithmetic operators require numeric operands. Division and modulo by zero produce a runtime diagnostic.
 
 ## Lexical conventions
 
@@ -62,4 +65,4 @@ Logical AND and OR use short-circuit evaluation. Arithmetic operators require nu
 
 ## Deliberate exclusions
 
-The current grammar does not include control flow, functions, arrays, pointers, structs, imports, file I/O or native code generation.
+The current grammar does not include functions, arrays, pointers, structs, imports, file I/O, `break` / `continue`, or native machine-code generation. Blocks currently execute in the same global variable scope; lexical block scopes are not yet implemented.
