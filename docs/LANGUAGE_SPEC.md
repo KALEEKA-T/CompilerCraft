@@ -28,15 +28,36 @@ bool enabled = true;
 
 ```ebnf
 program       = { statement } ;
-statement     = declaration | assignment | print_statement | if_statement | while_statement ;
+statement     = declaration | assignment | print_statement | return_statement | block | if_statement | while_statement ;
 declaration   = type, identifier, "=", expression, ";" ;
 assignment    = identifier, "=", expression, ";" ;
 print_statement = "print", "(", expression, ")", ";" ;
 if_statement  = "if", "(", expression, ")", block, [ "else", block ] ;
 while_statement = "while", "(", expression, ")", block ;
+function       = type, identifier, "(", [ parameters ], ")", block ;
+parameters     = parameter, { ",", parameter } ;
+parameter      = type, identifier ;
+return_statement = "return", expression, ";" ;
 block         = "{", { statement }, "}" ;
 type          = "int" | "float" | "double" | "char" | "string" | "bool" ;
 ```
+
+## Functions
+
+Functions are declared at file scope using a supported return type and typed parameters. Calls are expressions and may be nested or recursive. Arguments are evaluated left-to-right; argument count and parameter types are checked at runtime. Every function must return a value compatible with its declared return type. `return` is valid only inside a function. The interpreter limits call depth to 64.
+
+```c
+int add(int left, int right) {
+    return left + right;
+}
+
+int total = add(4, 5);
+print(total);
+```
+
+## Lexical scopes
+
+The global program has a global scope. Every explicit block, `if` branch and `while` iteration creates a nested lexical scope. A declaration is visible from its declaration point to the end of its scope. Inner scopes may shadow outer names; duplicate declarations in the same scope are rejected. Assignment resolves the nearest visible binding. Function calls receive the global scope and a fresh parameter/local scope; caller-local variables are not captured.
 
 ## Expressions
 
@@ -65,4 +86,4 @@ Logical AND and OR use short-circuit evaluation. `if` and `while` conditions mus
 
 ## Deliberate exclusions
 
-The current grammar does not include functions, arrays, pointers, structs, imports, file I/O, `break` / `continue`, or native machine-code generation. Blocks currently execute in the same global variable scope; lexical block scopes are not yet implemented.
+The current grammar does not include arrays, pointers, structs, imports, file I/O, `break` / `continue`, void functions, closures, or native machine-code generation. The runtime is an educational interpreter, not a full C implementation.
