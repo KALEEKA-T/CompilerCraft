@@ -2,10 +2,6 @@ name: Capture live application screenshots
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "docs/screenshots/**"
 
 permissions:
   contents: write
