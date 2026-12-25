@@ -13,8 +13,36 @@ error:"int value = 4\nprint(value);"
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function sync(){const n=editor.value.split("\n").length;gutter.textContent=Array.from({length:n},(_,i)=>i+1).join("\n");$("line-count").textContent=n+(n===1?" line":" lines");}
-function activate(tab){document.querySelectorAll(".output-tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".tab-pane").forEach(p=>p.classList.toggle("active",p.dataset.pane===tab));document.querySelectorAll(".side-link").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));const titles={editor:"Build. Compile. Understand.",tokens:"Lexical Analyzer",ast:"Parser & Abstract Syntax Tree",symbols:"Symbol Table",runtime:"Runtime Environment",tac:"Three Address Code",optimization:"Optimization",codegen:"Code Generation",practice:"Practice Lab"};$("page-title").textContent=titles[tab]||"Compiler Studio";}
+const moduleInfo={
+tokens:{title:"Lexical Analyzer",description:"Inspect every lexeme, token category and source position emitted by the lexer.",panel:"Token stream",index:"01"},
+ast:{title:"Parser & Abstract Syntax Tree",description:"Explore the parsed program structure and understand how grammar rules form an AST.",panel:"Abstract syntax tree",index:"02"},
+symbols:{title:"Symbol Table",description:"Review declared identifiers, data types, values and lexical scope information.",panel:"Identifier and scope registry",index:"03"},
+runtime:{title:"Runtime Environment",description:"Inspect program output and the final variable environment produced by execution.",panel:"Execution console",index:"04"},
+tac:{title:"Three Address Code",description:"Examine the intermediate representation generated from the parsed program.",panel:"Intermediate representation",index:"05"},
+optimization:{title:"Optimization Lab",description:"Compare original and optimized intermediate instructions and review the optimizer's scope.",panel:"Optimization comparison",index:"06"},
+codegen:{title:"Code Generation",description:"Inspect the educational stack-machine instructions emitted by the backend.",panel:"Generated instructions",index:"07"},
+practice:{title:"Practice Lab",description:"Check your understanding of compiler phases and experiment with the learning workflow.",panel:"Knowledge checks and exercises",index:"08"}
+};
+function activate(tab){
+const overview=tab==="editor";
+$("overview-view").hidden=!overview;
+$("module-view").hidden=overview;
+document.querySelectorAll(".side-link").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+if(overview){$("page-title").textContent="Build. Compile. Understand.";$("welcome-copy")?.removeAttribute("hidden");return;}
+const info=moduleInfo[tab];if(!info)return;
+$("page-title").textContent=info.title;
+$("module-title").textContent=info.title;
+$("module-description").textContent=info.description;
+$("module-panel-title").textContent=info.panel;
+$("module-index").textContent=info.index;
+$("module-eyebrow").textContent="COMPILER PHASE / WORKSPACE";
+const host=$("module-output-host"),pane=document.querySelector('[data-pane="'+tab+'"]');
+if(pane){host.replaceChildren(pane);pane.classList.add("active");}
+$("module-status").textContent=latest?"LATEST COMPILE":"WAITING FOR COMPILE";
+$("module-status").className="result-badge "+(latest?"success":"idle");
+}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.tab)));
+$("back-overview").addEventListener("click",()=>activate("editor"));
 function table(headers,rows){if(!rows.length)return '<p class="muted-note">No results for this phase.</p>';return '<div class="table-scroll"><table class="data-table"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';}
 function codeBlock(lines){return '<pre class="code-output">'+lines.map((line,i)=>'<span class="code-line"><i>'+String(i+1).padStart(2,"0")+'</i>'+esc(line)+'</span>').join("")+'</pre>';}
 function hideEmpty(){document.querySelectorAll(".empty-panel").forEach(x=>x.hidden=true);}
@@ -31,7 +59,8 @@ $("tac-output").innerHTML=codeBlock(data.tac);
 $("optimization-output").innerHTML='<div class="compare-grid"><div><div class="mini-heading">BEFORE</div>'+codeBlock(data.tac)+'</div><div><div class="mini-heading">AFTER · OPTIMIZED IR</div>'+codeBlock(data.optimized_tac)+'</div></div><p class="muted-note">The optimizer folds literal arithmetic and propagates known temporary constants within straight-line regions. It does not rewrite across control-flow boundaries.</p>';
 $("codegen-output").innerHTML='<div class="mini-heading">EDUCATIONAL STACK-MACHINE INSTRUCTIONS</div>'+codeBlock(data.bytecode)+'<p class="muted-note">This output is illustrative bytecode for the supported declaration and print subset; it is not native machine code.</p>';
 document.querySelectorAll(".pipeline-step").forEach(x=>x.classList.add("is-complete"));
-activate("tokens");
+$("module-status").textContent="LATEST COMPILE";$("module-status").className="result-badge success";
+if(!$("module-view").hidden)activate(document.querySelector(".side-link.active")?.dataset.tab||"editor");
 }
 async function compile(){const source=editor.value;if(!source.trim()){showError("Enter a program before compiling.");return;}const btn=$("compile-button");btn.disabled=true;btn.textContent="Compiling…";$("compile-error").hidden=true;$("editor-state").textContent="Running compiler phases…";try{const res=await fetch("/api/compile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:source})});const data=await res.json();if(!res.ok||!data.success)throw new Error(data.error||"Compilation failed");render(data);}catch(err){showError(err.message);}finally{btn.disabled=false;btn.innerHTML="<span>▶</span> Compile & Run";}}
 $("compile-button").addEventListener("click",compile);
