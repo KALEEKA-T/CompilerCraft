@@ -274,3 +274,8 @@ def test_logical_ir_uses_short_circuit_branches():
 def test_function_parameter_bindings_are_visible_in_ir():
     result = compile_source("int inc(int value) { return value + 1; } int answer = inc(4);")
     assert any(line.startswith("PARAM_BIND value") for line in result["tac"])
+
+
+def test_empty_return_is_rejected_during_parsing():
+    with pytest.raises(CompileError, match="return requires a value"):
+        compile_source("int invalid() { return; }")
