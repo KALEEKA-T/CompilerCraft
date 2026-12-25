@@ -70,6 +70,13 @@
 </section>
 <section class="module-view" id="module-view" hidden>
 <div class="module-toolbar"><div><p class="eyebrow" id="module-eyebrow">COMPILER PHASE / WORKSPACE</p><h2 id="module-title">Lexical Analyzer</h2><p id="module-description">Inspect the token stream generated from your source program.</p></div><button class="clear-button" id="back-overview">← Back to Overview</button></div>
+<div class="panel module-editor-panel">
+<div class="panel-heading"><div><span class="panel-index">CODE</span><h2>Module source</h2></div><span class="file-type">● module.craft</span></div>
+<div class="editor-toolbar"><label for="module-example-picker">STARTER PROGRAMS</label><select id="module-example-picker"><option value="">Choose an example…</option><option value="basics">Variables & arithmetic</option><option value="expressions">Expression evaluation</option><option value="assignment">Variable reassignment</option><option value="strings">Strings & characters</option><option value="scopes">Nested lexical scopes</option><option value="functions">Functions & return values</option><option value="control">Control flow</option><option value="error">Syntax error demonstration</option></select></div>
+<div class="module-code-wrap"><div class="module-line-gutter" id="module-line-gutter">1</div><textarea id="module-code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Module source code" placeholder="Write or choose a starter program…"></textarea></div>
+<div class="module-editor-actions"><span id="module-editor-state">Ready to analyze in this module</span><button class="run-button" id="module-run-button"><span>▶</span> Analyze in this module</button></div>
+<div class="error-box" id="module-compile-error" hidden></div>
+</div>
 <div class="panel module-panel"><div class="panel-heading"><div><span class="panel-index" id="module-index">01</span><h2 id="module-panel-title">Token stream</h2></div><span class="result-badge idle" id="module-status">WAITING FOR COMPILE</span></div><div class="module-output" id="module-output-host"><div class="empty-panel"><span>⌘</span><b>Compile a program first</b><p>Return to Overview, compile your source, then revisit this module to inspect its results.</p></div></div></div>
 </section>
 <div id="phase-store" hidden>
