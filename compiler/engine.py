@@ -318,7 +318,7 @@ def _evaluate(node, scopes, functions, call_depth=0):
             _validate_type(param["datatype"], value, param["name"])
             local[param["name"]] = {"datatype": param["datatype"], "value": value}
         try:
-            _execute(fn["body"], scopes + [local], functions, [], [], [], call_depth + 1, in_function=True)
+            _execute(fn["body"], [scopes[0], local], functions, [], [], [], call_depth + 1, in_function=True)
         except ReturnSignal as signal:
             _validate_type(fn["return_type"], signal.value, name)
             return signal.value
