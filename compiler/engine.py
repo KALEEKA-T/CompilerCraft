@@ -7,7 +7,7 @@ class CompileError(Exception):
 
 
 class Lexer:
-    KEYWORDS = {"int", "float", "double", "char", "string", "bool", "print", "true", "false"}
+    KEYWORDS = {"int", "float", "double", "char", "string", "bool", "print", "true", "false", "if", "else", "while"}
     TWO_CHAR = {"==", "!=", "<=", ">=", "&&", "||"}
     ONE_CHAR = set("+-*/%<>=;(),")
 
@@ -110,11 +110,33 @@ class Parser:
         if self.peek()["token"] == "print":
             self.take(); self.expect("("); value = self.expression(); self.expect(")"); self.expect(";")
             return {"type":"Print","value":value}
+        if self.peek()["token"] == "if":
+            self.take(); self.expect("("); condition = self.expression(); self.expect(")")
+            consequent = self.block()
+            alternate = []
+            if self.peek()["token"] == "else":
+                self.take()
+                alternate = self.block()
+            return {"type":"If","condition":condition,"then":consequent,"else":alternate}
+        if self.peek()["token"] == "while":
+            self.take(); self.expect("("); condition = self.expression(); self.expect(")")
+            return {"type":"While","condition":condition,"body":self.block()}
         if self.peek()["type"] == "IDENTIFIER":
             name = self.take()["token"]; self.expect("="); value = self.expression(); self.expect(";")
             return {"type":"Assignment","name":name,"value":value}
         token = self.peek()
         raise CompileError(f"Line {token['line']}, column {token['column']}: expected declaration, assignment or print statement")
+
+    def block(self):
+        self.expect("{")
+        body = []
+        while self.peek()["token"] != "}":
+            if self.peek()["type"] == "EOF":
+                token = self.peek()
+                raise CompileError(f"Line {token['line']}, column {token['column']}: unterminated block")
+            body.append(self.statement())
+        self.expect("}")
+        return body
 
     def expression(self, min_prec=1):
         left = self.primary()
@@ -214,29 +236,54 @@ def compile_source(source):
         tac.append(f"{temp} = {left} {node['op']} {right}")
         return temp
 
-    for stmt in ast["body"]:
-        kind = stmt["type"]
-        if kind == "Declaration":
-            name = stmt["name"]
-            if name in env: raise CompileError(f"Semantic error: '{name}' is already declared")
-            value = _evaluate(stmt["value"], env)
-            _validate_type(stmt["datatype"], value, name)
-            env[name] = value
-            symbols.append({"identifier":name,"datatype":stmt["datatype"],"value":value,"scope":"Global"})
-            result = emit_expr(stmt["value"]); tac.append(f"{name} = {result}")
-        elif kind == "Assignment":
-            name = stmt["name"]
-            if name not in env: raise CompileError(f"Semantic error: '{name}' is not declared")
-            value = _evaluate(stmt["value"], env)
-            declared_type = next(item["datatype"] for item in symbols if item["identifier"] == name)
-            _validate_type(declared_type, value, name)
-            env[name] = value
-            for item in symbols:
-                if item["identifier"] == name: item["value"] = value
-            result = emit_expr(stmt["value"]); tac.append(f"{name} = {result}")
-        elif kind == "Print":
-            value = _evaluate(stmt["value"], env); output.append(str(int(value) if isinstance(value, float) and value.is_integer() else value))
-            result = emit_expr(stmt["value"]); tac.append(f"PRINT {result}")
+    def execute_statements(statements, loop_depth=0):
+        for stmt in statements:
+            kind = stmt["type"]
+            if kind == "Declaration":
+                name = stmt["name"]
+                if name in env: raise CompileError(f"Semantic error: '{name}' is already declared")
+                value = _evaluate(stmt["value"], env)
+                _validate_type(stmt["datatype"], value, name)
+                env[name] = value
+                symbols.append({"identifier":name,"datatype":stmt["datatype"],"value":value,"scope":"Global"})
+                result = emit_expr(stmt["value"]); tac.append(f"{name} = {result}")
+            elif kind == "Assignment":
+                name = stmt["name"]
+                if name not in env: raise CompileError(f"Semantic error: '{name}' is not declared")
+                value = _evaluate(stmt["value"], env)
+                declared_type = next(item["datatype"] for item in symbols if item["identifier"] == name)
+                _validate_type(declared_type, value, name)
+                env[name] = value
+                for item in symbols:
+                    if item["identifier"] == name: item["value"] = value
+                result = emit_expr(stmt["value"]); tac.append(f"{name} = {result}")
+            elif kind == "Print":
+                value = _evaluate(stmt["value"], env)
+                output.append(str(int(value) if isinstance(value, float) and value.is_integer() else value))
+                result = emit_expr(stmt["value"]); tac.append(f"PRINT {result}")
+            elif kind == "If":
+                condition = _evaluate(stmt["condition"], env)
+                if not isinstance(condition, bool):
+                    raise CompileError("Runtime error: if condition must be bool")
+                tac.append(f"BRANCH_IF_FALSE {_expression_text(stmt['condition'])}")
+                execute_statements(stmt["then"] if condition else stmt["else"], loop_depth)
+            elif kind == "While":
+                if loop_depth >= 32:
+                    raise CompileError("Runtime error: maximum nested loop depth exceeded")
+                iterations = 0
+                while True:
+                    condition = _evaluate(stmt["condition"], env)
+                    if not isinstance(condition, bool):
+                        raise CompileError("Runtime error: while condition must be bool")
+                    if not condition: break
+                    iterations += 1
+                    if iterations > 1000:
+                        raise CompileError("Runtime error: loop exceeded 1000 iterations")
+                    tac.append(f"LOOP_TEST {_expression_text(stmt['condition'])}")
+                    execute_statements(stmt["body"], loop_depth + 1)
+                tac.append("LOOP_END")
+
+    execute_statements(ast["body"])
 
     optimized = []
     for line in tac:
