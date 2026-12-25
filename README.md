@@ -49,7 +49,7 @@ These screenshots are captured automatically from the deployed Railway website u
 
 ![CompilerCraft runtime output](docs/screenshots/runtime-and-codegen.png)
 
-Screenshots are refreshed by [Capture live application screenshots](.github/workflows/capture-screenshots.yml) on pushes to `main` (except screenshot-only commits) and can also be run manually from GitHub Actions.
+After a production deployment, run [Capture live application screenshots](.github/workflows/capture-screenshots.yml) manually from GitHub Actions. The workflow waits until the functions-enabled compiler is live before capturing the workspace.
 
 ## Key Features
 
