@@ -465,6 +465,23 @@ class IRBuilder:
             target = self.new_temp()
             self.emit(f"{target} = {node['op']}{value}", "unary", target=target)
             return target
+        if node["op"] in {"&&", "||"}:
+            target = self.new_temp()
+            decisive = self.new_label("BOOL")
+            end = self.new_label("BOOL_END")
+            left = self.expr(node["left"])
+            jump_op = "IF_FALSE" if node["op"] == "&&" else "IF_TRUE"
+            self.emit(f"{jump_op} {left} GOTO {decisive}", "branch_bool", target=decisive)
+            right = self.expr(node["right"])
+            self.emit(f"{jump_op} {right} GOTO {decisive}", "branch_bool", target=decisive)
+            normal = "true" if node["op"] == "&&" else "false"
+            special = "false" if node["op"] == "&&" else "true"
+            self.emit(f"{target} = {normal}", "const", target=target)
+            self.emit(f"GOTO {end}", "jump", target=end)
+            self.emit(f"LABEL {decisive}", "label", label=decisive)
+            self.emit(f"{target} = {special}", "const", target=target)
+            self.emit(f"LABEL {end}", "label", label=end)
+            return target
         left, right = self.expr(node["left"]), self.expr(node["right"])
         target = self.new_temp()
         self.emit(f"{target} = {left} {node['op']} {right}", "binary", target=target)
@@ -506,6 +523,8 @@ class IRBuilder:
     def build(self, program):
         for name, fn in program["functions"].items():
             self.emit(f"FUNCTION {name}", "function", function=name)
+            for param in fn["params"]:
+                self.emit(f"PARAM_BIND {param['name']} : {param['datatype']}", "param_bind", function=name)
             self.statements(fn["body"])
             self.emit(f"END_FUNCTION {name}", "end_function", function=name)
         self.statements(program["body"])
