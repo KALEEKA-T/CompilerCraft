@@ -185,7 +185,7 @@ def _expression_text(node):
 
 def _validate_type(datatype, value, name):
     valid = {
-        "int": lambda v: isinstance(v, int) and not isinstance(v, bool),
+        "int": lambda v: (isinstance(v, int) and not isinstance(v, bool)) or (isinstance(v, float) and v.is_integer()),
         "float": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
         "double": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
         "char": lambda v: isinstance(v, str) and len(v) == 1,
