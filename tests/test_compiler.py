@@ -117,3 +117,25 @@ def test_non_numeric_arithmetic_has_language_error():
 def test_assignment_updates_symbol_table_value():
     result = compile_source("int score = 2; score = 9; print(score);")
     assert result["symbols"][0]["value"] == 9
+
+
+def test_if_else_executes_only_selected_branch():
+    result = compile_source("int value = 0; if (true) { value = 7; } else { value = 9; } print(value);")
+    assert result["output"] == ["7"]
+    assert result["environment"]["value"] == 7
+
+
+def test_while_loop_repeats_until_condition_is_false():
+    result = compile_source("int count = 0; while (count < 3) { count = count + 1; } print(count);")
+    assert result["output"] == ["3"]
+    assert result["environment"]["count"] == 3
+
+
+def test_control_flow_requires_boolean_condition():
+    with pytest.raises(CompileError, match="condition must be bool"):
+        compile_source("if (1) { print(1); }")
+
+
+def test_while_loop_has_execution_limit():
+    with pytest.raises(CompileError, match="1000 iterations"):
+        compile_source("while (true) { print(1); }")
