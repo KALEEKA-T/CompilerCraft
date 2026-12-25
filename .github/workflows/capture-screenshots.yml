@@ -2,10 +2,6 @@ name: Capture live application screenshots
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "docs/screenshots/**"
 
 permissions:
   contents: write
@@ -23,7 +19,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install Playwright and Chromium
         run: |
@@ -45,6 +41,21 @@ jobs:
 
             page.setDefaultTimeout(20000);
             const base = 'https://compilercraft-production.up.railway.app';
+            // Wait until Railway is serving the merged compiler release, not the previous deployment.
+            const featureProgram = 'int add(int left, int right) { return left + right; } int total = add(4, 5); print(total);';
+            let featureReady = false;
+            for (let attempt = 0; attempt < 30; attempt += 1) {
+              try {
+                const probe = await page.request.post(base + '/api/compile', { data: { code: featureProgram } });
+                const result = await probe.json();
+                if (probe.ok() && result.success && result.metrics.functions === 1 && result.output?.[0] === '9') {
+                  featureReady = true;
+                  break;
+                }
+              } catch (_) { /* deployment may still be rolling out */ }
+              await new Promise(resolve => setTimeout(resolve, 10000));
+            }
+            if (!featureReady) throw new Error('The new functions-enabled compiler has not reached production yet.');
             const response = await page.goto(base + '/studio', {
               waitUntil: 'networkidle',
               timeout: 60000
@@ -60,14 +71,7 @@ jobs:
               fullPage: true
             });
 
-            await page.locator('#code-editor').fill(
-              'int apples = 12;\n' +
-              'int oranges = 8;\n' +
-              'int total = apples + oranges;\n' +
-              'print(total);\n' +
-              'total = total * 2;\n' +
-              'print(total);'
-            );
+            await page.locator('#example-picker').selectOption('functions');
             await page.locator('#compile-button').click();
             await page.locator('#compile-badge.success').waitFor({ state: 'visible' });
 
