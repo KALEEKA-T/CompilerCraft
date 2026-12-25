@@ -317,6 +317,11 @@ def _evaluate(node, scopes, functions, call_depth=0, symbols=None, runtime_event
         for param, value in zip(fn["params"], values):
             _validate_type(param["datatype"], value, param["name"])
             local[param["name"]] = {"datatype": param["datatype"], "value": value}
+            if symbols is not None:
+                symbols.append({"identifier": param["name"], "datatype": param["datatype"], "value": value,
+                                "scope": "function:" + name, "depth": 1})
+            if runtime_events is not None:
+                runtime_events.append({"event": "parameter", "name": param["name"], "value": value, "function": name})
         try:
             _execute(fn["body"], [scopes[0], local], functions, output if output is not None else [], symbols if symbols is not None else [], runtime_events if runtime_events is not None else [], call_depth + 1, in_function=True)
         except ReturnSignal as signal:
