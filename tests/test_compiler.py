@@ -251,3 +251,26 @@ def test_function_call_depth_is_bounded():
     # The direct recursive call eventually hits the deterministic interpreter guard.
     with pytest.raises(CompileError, match="call depth"):
         compile_source("int recurse(int n) { return recurse(n + 1); } int x = recurse(0);")
+
+
+def test_function_parameters_and_locals_appear_in_symbol_table():
+    result = compile_source("int sum(int a, int b) { int total = a + b; return total; } int answer = sum(2, 3);")
+    names = [item["identifier"] for item in result["symbols"]]
+    assert "a" in names and "b" in names and "total" in names
+    assert any(item["scope"] == "function:sum" for item in result["symbols"])
+
+
+def test_function_print_output_is_included_in_program_output():
+    result = compile_source("int show(int value) { print(value); return value; } int answer = show(8);")
+    assert result["output"] == ["8"]
+
+
+def test_logical_ir_uses_short_circuit_branches():
+    result = compile_source("bool left = false; bool right = left && (1 / 0 > 0);")
+    assert any("IF_FALSE" in line for line in result["tac"])
+    assert any(line.startswith("LABEL BOOL") for line in result["tac"])
+
+
+def test_function_parameter_bindings_are_visible_in_ir():
+    result = compile_source("int inc(int value) { return value + 1; } int answer = inc(4);")
+    assert any(line.startswith("PARAM_BIND value") for line in result["tac"])
