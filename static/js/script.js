@@ -32,7 +32,8 @@ if(overview){$("page-title").textContent="Build. Compile. Understand.";$("welcom
 const info=moduleInfo[tab];if(!info)return;
 $("page-title").textContent=info.title;
 $("module-title").textContent=info.title;
-if(!$("module-code-editor").value.trim() && editor.value.trim())$("module-code-editor").value=editor.value;\n$("module-line-gutter").textContent=$("module-code-editor").value.split("\\n").map((_,i)=>i+1).join("\\n");
+if(!$("module-code-editor").value.trim() && editor.value.trim())$("module-code-editor").value=editor.value;
+$("module-line-gutter").textContent=$("module-code-editor").value.split("\\n").map((_,i)=>i+1).join("\\n");
 $("module-description").textContent=info.description;
 $("module-panel-title").textContent=info.panel;
 $("module-index").textContent=info.index;
