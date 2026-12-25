@@ -59,10 +59,10 @@ Screenshots are refreshed by [Capture live application screenshots](.github/work
 | **Lexical analysis** | Lexemes, token categories, source line and column |
 | **Parsing & AST** | Recursive-descent parsing and a visual abstract syntax tree |
 | **Semantic checks** | Lexical scope resolution, same-scope redeclaration checks, typed assignments and function signature validation |
-| **Symbol table** | Identifier, declared type, value, lexical scope and nesting depth |
-| **Runtime** | Educational interpretation, printed output, final variable environment and short-circuit logical evaluation |
+| **Symbol table** | Identifier, declared type, value, lexical scope and nesting depth, including function frames |
+| **Runtime** | Scoped interpretation, typed function calls, printed output, final global environment and bounded execution |
 | **Intermediate code** | Three-address instructions, labels, conditional branches, jumps, calls, returns and basic blocks |
-| **Optimization** | Conservative constant folding and straight-line constant propagation |
+| **Optimization** | Conservative constant folding and straight-line temporary constant propagation |
 | **Code generation** | Illustrative stack-machine bytecode |
 | **Practice lab** | Short knowledge check with immediate feedback |
 
@@ -71,13 +71,13 @@ Screenshots are refreshed by [Capture live application screenshots](.github/work
 ![CompilerCraft pipeline](docs/assets/compiler-pipeline.svg)
 
 1. **Source** — enter a program in the browser editor.
-2. **Lexical analysis** — convert source characters into tokens with source positions.
-3. **Parsing** — build an abstract syntax tree (AST) using expression precedence.
-4. **Semantic validation** — detect duplicate declarations and references to undeclared variables.
-5. **Runtime** — interpret the supported program subset and collect output and variable values.
-6. **Intermediate representation** — generate three-address instructions.
-7. **Optimization** — apply a conservative constant-folding pass to supported numeric TAC expressions.
-8. **Code generation** — display illustrative stack-machine instructions.
+2. **Lexical analysis** — tokenize source with line and column positions.
+3. **Parsing** — build an AST for declarations, expressions, blocks, control flow and typed function definitions.
+4. **Semantic validation** — resolve names through lexical scopes, enforce declared types, and validate function arguments and return values.
+5. **Runtime** — interpret the language with isolated function frames, block scopes, short-circuit evaluation and bounded execution.
+6. **Intermediate representation** — emit three-address instructions, temporaries, labels, branches, jumps, function calls and basic blocks.
+7. **Optimization** — apply conservative literal constant folding and straight-line temporary constant propagation.
+8. **Code generation** — display illustrative stack-machine instructions; this is not native machine code.
 
 ## Example Program
 
@@ -104,7 +104,7 @@ Expected output:
 |---|---|
 | Backend & compiler engine | Python, Flask |
 | Frontend | HTML5, CSS3, JavaScript |
-| Compiler concepts | Lexer, recursive-descent parser, AST, semantic checks, interpreter, TAC, constant folding, stack bytecode |
+| Compiler concepts | Lexer, recursive-descent parser, AST, lexical scopes, functions, interpreter, three-address IR, basic blocks, optimization passes, illustrative stack bytecode |
 | Testing | pytest, GitHub Actions |
 | Deployment | Gunicorn, Railway |
 
@@ -213,21 +213,20 @@ CompilerCraft/
 CompilerCraft implements a deliberately small educational language subset.
 
 **Currently supported**
-- Declarations with initializers using `int`, `float`, `double`, `char`, `string` and `bool`.
-- Boolean literals (`true`, `false`) and logical operators (`&&`, `||`).
-- Variable reassignment with declared-type validation.
-- `print(expression);`, parentheses, unary signs, arithmetic and comparison operators.
-- Single-line `//` comments and source-positioned tokens.
-- Readable syntax, semantic, type and runtime diagnostics.
-- Short-circuit evaluation for logical AND and OR.
+- Typed declarations and assignments using `int`, `float`, `double`, `char`, `string` and `bool`.
+- Boolean literals, short-circuit logical operators, arithmetic, comparisons and unary signs.
+- `print`, `if` / `else`, `while`, nested blocks and lexical variable scopes with shadowing.
+- Typed functions with parameters, return values, nested calls and bounded recursion.
+- Source-positioned tokens and readable syntax, semantic, type and runtime diagnostics.
+- Three-address IR with temporaries, function calls, labels, conditional branches, jumps and basic-block grouping.
+- Conservative constant folding and straight-line temporary constant propagation.
 
-**Not currently implemented**
-- Functions, loops, conditionals, arrays and nested scopes.
-- Pointers and complete C type checking.
-- Native machine-code generation or execution on a real CPU/OS.
-- A production-grade optimizer or a full C compiler.
+**Deliberate exclusions**
+- Arrays, pointers, structs, imports, file I/O, closures, `break` / `continue` and `void` functions.
+- Complete ISO C semantics, native machine-code generation and execution on a real CPU/OS.
+- Aggressive optimization such as SSA construction, global data-flow analysis or loop transformations.
 
-The bytecode panel is an illustrative educational representation, not native executable machine code. The optimizer currently demonstrates conservative constant folding; it is not a broad optimization framework. The interpreter is intentionally restricted to the language grammar documented in [the language specification](docs/LANGUAGE_SPEC.md).
+The bytecode panel remains an illustrative educational representation, not native executable machine code. CompilerCraft is a focused teaching compiler, not a full C compiler. The exact grammar and implementation boundaries are documented in [the language specification](docs/LANGUAGE_SPEC.md).
 
 ## Deployment
 
