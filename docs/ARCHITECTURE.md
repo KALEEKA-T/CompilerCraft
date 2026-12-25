@@ -18,15 +18,15 @@ Lexer -> Token stream -> Recursive-descent parser -> AST
     +------------------------------------> Semantic/type validation
                                                    |
                                                    v
-                                           Educational evaluator
+                                           Scoped interpreter
                                                    |
                        +---------------------------+---------------------+
                        |                           |                     |
                        v                           v                     v
-                 Symbol table                 Runtime output        TAC / IR
+                 Scoped symbol table          Runtime output        TAC / IR
                                                                           |
                                                                           v
-                                                               Constant-folding pass
+                                                               IR optimization passes
                                                                           |
                                                                           v
                                                               Illustrative bytecode
@@ -52,7 +52,10 @@ JSON response -> Workspace panels and visualizations
 4. The parser builds an AST according to operator precedence.
 5. The evaluator checks declarations, assignments, expression operations and runtime errors.
 6. The compiler emits symbol metadata, TAC, optimized TAC and illustrative bytecode.
-7. The API returns structured JSON. Expected compiler errors are returned as client errors; unexpected exceptions are logged and hidden behind a generic response.
+7. Functions execute with isolated call frames, typed parameters, validated return values and a bounded call depth.
+8. The IR builder lowers expressions to temporaries and control flow to labels, conditional branches and jumps. Basic blocks are exposed for inspection.
+9. The optimizer performs conservative literal constant folding and propagates known constants within straight-line regions. The bytecode view remains illustrative rather than executable machine code.
+10. The API returns structured JSON. Expected compiler errors are returned as client errors; unexpected exceptions are logged and hidden behind a generic response.
 
 ## Design boundaries
 
@@ -60,4 +63,4 @@ CompilerCraft is a teaching compiler for a small C-like language. It is not a C 
 
 ## Extension strategy
 
-Add new syntax in small vertical slices: token definitions, grammar/parser nodes, semantic rules, evaluator behavior, intermediate representation, UI rendering and regression tests. Do not add a language construct until its behavior is covered end-to-end.
+Add new syntax in vertical slices: tokens, grammar, AST, semantic rules, runtime, IR lowering, UI rendering and regression tests. Preserve the distinction between the executable interpreter and illustrative bytecode. Keep optimization conservative around branches, loops and calls.
