@@ -292,14 +292,14 @@ def _validate_type(datatype, value, name):
         raise CompileError(f"Type error: value assigned to '{name}' is incompatible with {datatype}")
 
 
-def _evaluate(node, scopes, functions, call_depth=0):
+def _evaluate(node, scopes, functions, call_depth=0, symbols=None, runtime_events=None, output=None):
     kind = node["type"]
     if kind == "Literal":
         return node["value"]
     if kind == "Identifier":
         return _lookup(scopes, node["name"])["value"]
     if kind == "Unary":
-        value = _evaluate(node["value"], scopes, functions, call_depth)
+        value = _evaluate(node["value"], scopes, functions, call_depth, symbols, runtime_events, output)
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise CompileError("Runtime error: unary signs require a numeric value")
         return value if node["op"] == "+" else -value
@@ -312,25 +312,25 @@ def _evaluate(node, scopes, functions, call_depth=0):
             raise CompileError(f"Runtime error: function '{name}' expects {len(fn['params'])} argument(s)")
         if call_depth >= 64:
             raise CompileError("Runtime error: maximum function call depth exceeded")
-        values = [_evaluate(arg, scopes, functions, call_depth) for arg in node["args"]]
+        values = [_evaluate(arg, scopes, functions, call_depth, symbols, runtime_events, output) for arg in node["args"]]
         local = {}
         for param, value in zip(fn["params"], values):
             _validate_type(param["datatype"], value, param["name"])
             local[param["name"]] = {"datatype": param["datatype"], "value": value}
         try:
-            _execute(fn["body"], [scopes[0], local], functions, [], [], [], call_depth + 1, in_function=True)
+            _execute(fn["body"], [scopes[0], local], functions, output if output is not None else [], symbols if symbols is not None else [], runtime_events if runtime_events is not None else [], call_depth + 1, in_function=True)
         except ReturnSignal as signal:
             _validate_type(fn["return_type"], signal.value, name)
             return signal.value
         raise CompileError(f"Runtime error: function '{name}' finished without returning a value")
     if kind == "Binary":
         op = node["op"]
-        a = _evaluate(node["left"], scopes, functions, call_depth)
+        a = _evaluate(node["left"], scopes, functions, call_depth, symbols, runtime_events, output)
         if op == "&&" and not bool(a):
             return False
         if op == "||" and bool(a):
             return True
-        b = _evaluate(node["right"], scopes, functions, call_depth)
+        b = _evaluate(node["right"], scopes, functions, call_depth, symbols, runtime_events, output)
         if op in {"+", "-", "*", "/", "%"} and (
             isinstance(a, bool) or isinstance(b, bool) or
             not isinstance(a, (int, float)) or not isinstance(b, (int, float))
@@ -362,7 +362,7 @@ def _execute(statements, scopes, functions, output, symbols, runtime_events, cal
             name = stmt["name"]
             if name in scope:
                 raise CompileError(f"Semantic error: '{name}' is already declared in this scope")
-            value = _evaluate(stmt["value"], scopes, functions, call_depth)
+            value = _evaluate(stmt["value"], scopes, functions, call_depth, symbols, runtime_events, output)
             _validate_type(stmt["datatype"], value, name)
             scope[name] = {"datatype": stmt["datatype"], "value": value}
             symbols.append({"identifier": name, "datatype": stmt["datatype"], "value": value,
@@ -386,7 +386,7 @@ def _execute(statements, scopes, functions, output, symbols, runtime_events, cal
             value = _evaluate(stmt["value"], scopes, functions, call_depth)
             output.append(str(int(value) if isinstance(value, float) and value.is_integer() else value))
         elif kind == "If":
-            condition = _evaluate(stmt["condition"], scopes, functions, call_depth)
+            condition = _evaluate(stmt["condition"], scopes, functions, call_depth, symbols, runtime_events, output)
             if not isinstance(condition, bool):
                 raise CompileError("Runtime error: if condition must be bool")
             _execute(stmt["then"] if condition else stmt["else"], scopes + [{}], functions, output, symbols, runtime_events, call_depth, in_function, loop_depth)
