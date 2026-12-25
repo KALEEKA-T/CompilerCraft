@@ -58,9 +58,9 @@ Screenshots are refreshed by [Capture live application screenshots](.github/work
 | **Source editor** | Starter programs, line numbers, tab indentation, compile feedback |
 | **Lexical analysis** | Lexemes, token categories, source line and column |
 | **Parsing & AST** | Recursive-descent parsing and a visual abstract syntax tree |
-| **Semantic checks** | Duplicate declarations and undeclared-variable errors |
+| **Semantic checks** | Duplicate declarations, undeclared-variable errors and declaration/assignment type validation |
 | **Symbol table** | Identifier, declared type, value and scope |
-| **Runtime** | Safe interpretation, printed output and final variable environment |
+| **Runtime** | Educational interpretation, printed output, final variable environment and short-circuit logical evaluation |
 | **Intermediate code** | Three-address-code (TAC) generation |
 | **Optimization** | Conservative numeric constant-folding comparison |
 | **Code generation** | Illustrative stack-machine bytecode |
@@ -214,10 +214,12 @@ CompilerCraft implements a deliberately small educational language subset.
 
 **Currently supported**
 - Declarations with initializers using `int`, `float`, `double`, `char`, `string` and `bool`.
-- Variable reassignment and `print(expression);`.
-- Parentheses, unary signs, arithmetic, comparison and logical operators.
-- Single-line `//` comments.
-- Token positions and readable syntax, semantic and runtime errors.
+- Boolean literals (`true`, `false`) and logical operators (`&&`, `||`).
+- Variable reassignment with declared-type validation.
+- `print(expression);`, parentheses, unary signs, arithmetic and comparison operators.
+- Single-line `//` comments and source-positioned tokens.
+- Readable syntax, semantic, type and runtime diagnostics.
+- Short-circuit evaluation for logical AND and OR.
 
 **Not currently implemented**
 - Functions, loops, conditionals, arrays and nested scopes.
@@ -225,7 +227,7 @@ CompilerCraft implements a deliberately small educational language subset.
 - Native machine-code generation or execution on a real CPU/OS.
 - A production-grade optimizer or a full C compiler.
 
-The bytecode panel is an educational representation, not native executable machine code. The optimizer currently demonstrates conservative constant folding; it is not a broad optimization framework.
+The bytecode panel is an illustrative educational representation, not native executable machine code. The optimizer currently demonstrates conservative constant folding; it is not a broad optimization framework. The interpreter is intentionally restricted to the language grammar documented in [the language specification](docs/LANGUAGE_SPEC.md).
 
 ## Deployment
 
@@ -238,7 +240,7 @@ Deployment availability depends on the hosting provider and its plan/usage limit
 
 ## Future Improvements
 
-Potential extensions include control-flow statements, functions and scopes, richer type checking, additional optimization passes, and a more complete intermediate representation.
+See [Architecture](docs/ARCHITECTURE.md), [Language Specification](docs/LANGUAGE_SPEC.md) and [Security Model](docs/SECURITY.md) for implementation boundaries and extension points.
 
 ## Author
 
