@@ -41,7 +41,8 @@ if(pane){host.replaceChildren(pane);pane.classList.add("active");}
 $("module-status").textContent=latest?"LATEST COMPILE":"WAITING FOR COMPILE";
 $("module-status").className="result-badge "+(latest?"success":"idle");
 }
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.tab)));\n$("back-overview").addEventListener("click",()=>activate("editor"));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.tab)));
+$("back-overview").addEventListener("click",()=>activate("editor"));
 function table(headers,rows){if(!rows.length)return '<p class="muted-note">No results for this phase.</p>';return '<div class="table-scroll"><table class="data-table"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';}
 function codeBlock(lines){return '<pre class="code-output">'+lines.map((line,i)=>'<span class="code-line"><i>'+String(i+1).padStart(2,"0")+'</i>'+esc(line)+'</span>').join("")+'</pre>';}
 function hideEmpty(){document.querySelectorAll(".empty-panel").forEach(x=>x.hidden=true);}
