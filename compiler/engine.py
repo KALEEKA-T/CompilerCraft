@@ -7,7 +7,7 @@ class CompileError(Exception):
 
 
 class Lexer:
-    KEYWORDS = {"int", "float", "double", "char", "string", "bool", "print"}
+    KEYWORDS = {"int", "float", "double", "char", "string", "bool", "print", "true", "false"}
     TWO_CHAR = {"==", "!=", "<=", ">=", "&&", "||"}
     ONE_CHAR = set("+-*/%<>=;(),")
 
@@ -133,6 +133,9 @@ class Parser:
             return {"type":"Unary","op":op,"value":self.primary()}
         if token["token"] == "(":
             self.take(); node = self.expression(); self.expect(")"); return node
+        if token["token"] in {"true", "false"}:
+            self.take()
+            return {"type":"Literal","value":token["token"] == "true","raw":token["token"]}
         if token["type"] in {"INTEGER","FLOAT","STRING","CHAR"}:
             self.take()
             value = token["token"]
@@ -152,16 +155,24 @@ def _evaluate(node, env):
         return env[node["name"]]
     if kind == "Unary":
         value = _evaluate(node["value"], env)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise CompileError("Runtime error: unary signs require a numeric value")
         return value if node["op"] == "+" else -value
     if kind == "Binary":
-        a, b, op = _evaluate(node["left"], env), _evaluate(node["right"], env), node["op"]
+        op = node["op"]
+        a = _evaluate(node["left"], env)
+        if op == "&&" and not bool(a): return False
+        if op == "||" and bool(a): return True
+        b = _evaluate(node["right"], env)
         ops = {"+":lambda:a+b, "-":lambda:a-b, "*":lambda:a*b, "/":lambda:a/b,
                "%":lambda:a%b, "==":lambda:a==b, "!=":lambda:a!=b, "<":lambda:a<b,
                "<=":lambda:a<=b, ">":lambda:a>b, ">=":lambda:a>=b,
                "&&":lambda:bool(a) and bool(b), "||":lambda:bool(a) or bool(b)}
+        if op in {"+","-","*","/","%"} and (isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float))):
+            raise CompileError(f"Runtime error: operator {op} requires numeric operands")
         if op in {"/","%"} and b == 0: raise CompileError("Runtime error: division by zero")
         try: return ops[op]()
-        except (TypeError, ValueError) as exc: raise CompileError(f"Runtime error: {exc}") from exc
+        except (TypeError, ValueError) as exc: raise CompileError(f"Runtime error: incompatible operands for {op}") from exc
     raise CompileError(f"Unsupported expression node: {kind}")
 
 
@@ -172,7 +183,22 @@ def _expression_text(node):
     return f"({_expression_text(node['left'])} {node['op']} {_expression_text(node['right'])})"
 
 
+def _validate_type(datatype, value, name):
+    valid = {
+        "int": lambda v: isinstance(v, int) and not isinstance(v, bool),
+        "float": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+        "double": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+        "char": lambda v: isinstance(v, str) and len(v) == 1,
+        "string": lambda v: isinstance(v, str),
+        "bool": lambda v: isinstance(v, bool),
+    }[datatype]
+    if not valid(value):
+        raise CompileError(f"Type error: value assigned to '{name}' is incompatible with {datatype}")
+
+
 def compile_source(source):
+    if not isinstance(source, str):
+        raise CompileError("Source code must be text")
     tokens = Lexer().scan(source)
     ast = Parser(tokens).parse()
     env, symbols, output, tac = {}, [], [], []
@@ -194,13 +220,19 @@ def compile_source(source):
             name = stmt["name"]
             if name in env: raise CompileError(f"Semantic error: '{name}' is already declared")
             value = _evaluate(stmt["value"], env)
+            _validate_type(stmt["datatype"], value, name)
             env[name] = value
             symbols.append({"identifier":name,"datatype":stmt["datatype"],"value":value,"scope":"Global"})
             result = emit_expr(stmt["value"]); tac.append(f"{name} = {result}")
         elif kind == "Assignment":
             name = stmt["name"]
             if name not in env: raise CompileError(f"Semantic error: '{name}' is not declared")
-            value = _evaluate(stmt["value"], env); env[name] = value
+            value = _evaluate(stmt["value"], env)
+            declared_type = next(item["datatype"] for item in symbols if item["identifier"] == name)
+            _validate_type(declared_type, value, name)
+            env[name] = value
+            for item in symbols:
+                if item["identifier"] == name: item["value"] = value
             result = emit_expr(stmt["value"]); tac.append(f"{name} = {result}")
         elif kind == "Print":
             value = _evaluate(stmt["value"], env); output.append(str(int(value) if isinstance(value, float) and value.is_integer() else value))
