@@ -9,7 +9,7 @@ class CompileError(Exception):
 class Lexer:
     KEYWORDS = {"int", "float", "double", "char", "string", "bool", "print", "true", "false", "if", "else", "while"}
     TWO_CHAR = {"==", "!=", "<=", ">=", "&&", "||"}
-    ONE_CHAR = set("+-*/%<>=;(),")
+    ONE_CHAR = set("+-*/%<>=;(),{}")
 
     def scan(self, source):
         tokens, i, line, col = [], 0, 1, 1
