@@ -51,6 +51,29 @@ These screenshots are captured automatically from the deployed Railway website u
 
 After a production deployment, run [Capture live application screenshots](.github/workflows/capture-screenshots.yml) manually from GitHub Actions. The workflow waits until the functions-enabled compiler is live before capturing the workspace.
 
+## Recruiter Quick Tour
+
+The fastest way to evaluate the project is to open the [live studio](https://compilercraft-production.up.railway.app/) and follow this workflow:
+
+1. Start in **Overview** and load the **Functions** starter program.
+2. Compile it to execute the program and populate the compiler pipeline.
+3. Open **Lexical Analyzer** to inspect source-positioned tokens.
+4. Open **Parser & AST** and **Symbol Table** to inspect structure and scope metadata.
+5. Open **Runtime** to review the program output and final environment.
+6. Open **Three Address Code**, **Optimization** and **Code Generation** to compare the intermediate and backend representations.
+7. Move between Overview and phases in any order; the current source is analyzed automatically when a phase needs fresh results.
+
+The application also provides a dedicated editor and starter-program selector inside each compiler workspace. The same source can therefore be explored from the Overview editor or analyzed directly within a phase workspace.
+
+## Engineering Highlights
+
+- **End-to-end pipeline:** source text is processed through lexical analysis, recursive-descent parsing, semantic checks, interpretation, intermediate representation and backend teaching output.
+- **Explicit scope model:** nested blocks support shadowing; function calls use isolated local frames.
+- **Control-flow representation:** conditionals, loops, calls and returns are represented with labels, branches, jumps and basic blocks.
+- **Conservative optimization:** literal arithmetic is folded and temporary constants are propagated only within straight-line regions.
+- **Regression coverage:** GitHub Actions runs the Python test suite on Python 3.11–3.14 and checks frontend JavaScript syntax.
+- **Documented boundaries:** the runtime is an educational interpreter and the generated stack-machine listing is illustrative bytecode, not native machine code.
+
 ## Key Features
 
 | Area | What you can explore |
