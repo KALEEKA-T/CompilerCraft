@@ -1,6 +1,6 @@
 (() => {
 const $=id=>document.getElementById(id), editor=$("code-editor"), gutter=$("line-gutter");
-let latest=null;
+let latest=null, lastAnalyzedSource=null;
 const outputEls={tokens:$("tokens-output"),ast:$("ast-output"),symbols:$("symbols-output"),runtime:$("runtime-output"),tac:$("tac-output"),optimization:$("optimization-output"),codegen:$("codegen-output")};
 const examples={
 basics:"int apples = 12;\nint oranges = 8;\nint total = apples + oranges;\nprint(total);",
@@ -47,6 +47,8 @@ if(pane){host.replaceChildren(pane);pane.classList.add("active");}
 else{host.replaceChildren();}
 $("module-status").textContent=latest?"LATEST COMPILE":"WAITING FOR COMPILE";
 $("module-status").className="result-badge "+(latest?"success":"idle");
+const source=overview?editor.value:$("module-code-editor").value;
+if(source.trim() && source!==lastAnalyzedSource) compile(source,!overview);
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.tab)));
 $("back-overview").addEventListener("click",()=>activate("editor"));
@@ -69,13 +71,13 @@ document.querySelectorAll(".pipeline-step").forEach(x=>x.classList.add("is-compl
 $("module-status").textContent="LATEST COMPILE";$("module-status").className="result-badge success";
 if(!$("module-view").hidden)activate(document.querySelector(".side-link.active")?.dataset.tab||"editor");
 }
-async function compile(source=editor.value, moduleMode=false){if(!source.trim()){showError("Enter a program before compiling.");return;}const btn=moduleMode?$("module-run-button"):$("compile-button");btn.disabled=true;btn.textContent="Analyzing…";if(moduleMode){$("module-compile-error").hidden=true;$("module-editor-state").textContent="Running compiler phases…";}else{$("compile-error").hidden=true;$("editor-state").textContent="Running compiler phases…";}try{const res=await fetch("/api/compile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:source})});const data=await res.json();if(!res.ok||!data.success)throw new Error(data.error||"Compilation failed");render(data);}catch(err){if(moduleMode){$("module-compile-error").hidden=false;$("module-compile-error").textContent=err.message;$("module-editor-state").textContent="Analysis failed";}else showError(err.message);}finally{if(btn){btn.disabled=false;btn.textContent=moduleMode?"Analyze in this module":"Compile & Run";}}}
+async function compile(source=editor.value, moduleMode=false){if(!source.trim()){showError("Enter a program before compiling.");return;}lastAnalyzedSource=source;const btn=moduleMode?$("module-run-button"):$("compile-button");btn.disabled=true;btn.textContent="Analyzing…";if(moduleMode){$("module-compile-error").hidden=true;$("module-editor-state").textContent="Running compiler phases…";}else{$("compile-error").hidden=true;$("editor-state").textContent="Running compiler phases…";}try{const res=await fetch("/api/compile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:source})});const data=await res.json();if(!res.ok||!data.success)throw new Error(data.error||"Compilation failed");render(data);}catch(err){if(moduleMode){$("module-compile-error").hidden=false;$("module-compile-error").textContent=err.message;$("module-editor-state").textContent="Analysis failed";}else showError(err.message);}finally{if(btn){btn.disabled=false;btn.textContent=moduleMode?"Analyze in this module":"Compile & Run";}}}
 $("compile-button").addEventListener("click",()=>compile());
 $("module-run-button").addEventListener("click",()=>compile($("module-code-editor").value,true));
 $("module-example-picker").addEventListener("change",e=>{if(examples[e.target.value]){const value=examples[e.target.value];$("module-code-editor").value=value;$("module-line-gutter").textContent=value.split("\n").map((_,i)=>i+1).join("\n");$("module-editor-state").textContent="Example loaded · ready to analyze";}});
 $("module-code-editor").addEventListener("input",()=>{$("module-line-gutter").textContent=$("module-code-editor").value.split("\n").map((_,i)=>i+1).join("\n");$("module-editor-state").textContent="Source changed · ready to analyze";});
 $("example-picker").addEventListener("change",e=>{if(examples[e.target.value]){editor.value=examples[e.target.value];sync();editor.focus();}});
-$("clear-editor").addEventListener("click",()=>{editor.value="";sync();latest=null;$("compile-error").hidden=true;$("editor-state").textContent="Editor cleared";$("compile-badge").className="result-badge idle";$("compile-badge").textContent="AWAITING INPUT";document.querySelectorAll(".pipeline-step").forEach((x,i)=>x.classList.toggle("is-current",i===0));});
+$("clear-editor").addEventListener("click",()=>{editor.value="";sync();latest=null;lastAnalyzedSource=null;$("compile-error").hidden=true;$("editor-state").textContent="Editor cleared";$("compile-badge").className="result-badge idle";$("compile-badge").textContent="AWAITING INPUT";document.querySelectorAll(".pipeline-step").forEach((x,i)=>x.classList.toggle("is-current",i===0));});
 $("load-expression").addEventListener("click",()=>{editor.value=examples.expressions;sync();activate("editor");});
 editor.addEventListener("input",sync);editor.addEventListener("scroll",()=>gutter.scrollTop=editor.scrollTop);editor.addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();editor.setRangeText("    ",editor.selectionStart,editor.selectionEnd,"end");sync();}});
 document.querySelectorAll(".practice-options button").forEach(b=>b.addEventListener("click",()=>{$("practice-feedback").textContent=b.dataset.answer==="b"?"Correct! The lexer converts source characters into a stream of tokens.":"Not quite. The lexer groups source characters into tokens; try again."; $("practice-feedback").className=b.dataset.answer==="b"?"feedback-correct":"feedback-wrong";}));
