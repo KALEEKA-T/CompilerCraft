@@ -39,8 +39,12 @@ $("module-description").textContent=info.description;
 $("module-panel-title").textContent=info.panel;
 $("module-index").textContent=info.index;
 $("module-eyebrow").textContent="COMPILER PHASE / WORKSPACE";
-const host=$("module-output-host"),pane=document.querySelector('[data-pane="'+tab+'"]');
+const host=$("module-output-host"),store=$("phase-store");
+const current=host.querySelector(".tab-pane[data-pane]");
+if(current){current.classList.remove("active");store.appendChild(current);}
+const pane=store.querySelector('.tab-pane[data-pane="'+tab+'"]');
 if(pane){host.replaceChildren(pane);pane.classList.add("active");}
+else{host.replaceChildren();}
 $("module-status").textContent=latest?"LATEST COMPILE":"WAITING FOR COMPILE";
 $("module-status").className="result-badge "+(latest?"success":"idle");
 }
